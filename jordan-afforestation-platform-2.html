@@ -1,0 +1,1831 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Jordan Afforestation MRV · منصة جاهزية أرصدة الكربون</title>
+<script src="https://cdn.jsdelivr.net/npm/react@18.2.0/umd/react.production.min.js" crossorigin></script>
+<script src="https://cdn.jsdelivr.net/npm/react-dom@18.2.0/umd/react-dom.production.min.js" crossorigin></script>
+<script src="https://cdn.jsdelivr.net/npm/react-is@18.2.0/umd/react-is.production.min.js" crossorigin></script>
+<script src="https://cdn.jsdelivr.net/npm/recharts@2.12.7/umd/Recharts.min.js" crossorigin></script>
+<script src="https://cdn.jsdelivr.net/npm/@babel/standalone@7.24.7/babel.min.js"></script>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  html,body,#root{margin:0;height:100%;}
+  *{-webkit-tap-highlight-color:transparent;}
+</style>
+</head>
+<body>
+<div id="root"><div style="display:grid;place-items:center;height:100vh;font-family:system-ui;color:#1c5a40">جارٍ التحميل… Loading…</div></div>
+<script>
+  window.addEventListener("error", function(e){
+    var r=document.getElementById("root");
+    if(r && r.querySelector("svg")===null && /Loading|جارٍ/.test(r.textContent)){
+      var libs = (typeof React==="undefined"?"React ":"") + (typeof Babel==="undefined"?"Babel ":"") + (typeof Recharts==="undefined"?"Recharts ":"");
+      r.innerHTML='<div style="padding:24px;font-family:system-ui;color:#9a3412;max-width:600px;margin:48px auto;line-height:1.8">'+
+      '<b style="font-size:16px">تعذّر تحميل المكتبات من الإنترنت.</b><br><br>'+
+      'هذه المعاينة قد تمنع تحميل الملفات الخارجية. الحل: <b>نزّلي الملف على جهازك ثم افتحيه بمتصفح Chrome / Safari عادي متصل بالإنترنت</b> — وقتها يعمل.<br><br>'+
+      (libs?('<span style="color:#666;font-size:12px">لم تُحمّل: '+libs+'</span>'):'')+
+      '</div>';
+    }
+  }, true);
+</script>
+<script type="text/babel" data-presets="react">
+const { useState, useMemo, useEffect, useRef, createContext, useContext } = React;
+const __RC = (typeof Recharts !== "undefined" && Recharts) ? Recharts : {};
+const __stub = function(){ return null; };
+const __RCget = function(n){ return __RC[n] || __stub; };
+const BarChart=__RCget("BarChart"), Bar=__RCget("Bar"), LineChart=__RCget("LineChart"), Line=__RCget("Line"),
+  AreaChart=__RCget("AreaChart"), Area=__RCget("Area"), XAxis=__RCget("XAxis"), YAxis=__RCget("YAxis"),
+  CartesianGrid=__RCget("CartesianGrid"), Tooltip=__RCget("Tooltip"),
+  ResponsiveContainer=__RC.ResponsiveContainer||function(p){return React.createElement("div",{style:{width:"100%",height:p.height||240}});},
+  Cell=__RCget("Cell"), ReferenceLine=__RCget("ReferenceLine"), RadialBarChart=__RCget("RadialBarChart"),
+  RadialBar=__RCget("RadialBar"), PolarAngleAxis=__RCget("PolarAngleAxis");
+const __ICON_PATHS = {"Leaf": "<path d=\"M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z\"/><path d=\"M2 21c0-3 1.85-5.36 5.08-6\"/>", "TreePine": "<path d=\"m17 14 3 3.3a1 1 0 0 1-.7 1.7H4.7a1 1 0 0 1-.7-1.7L7 14h-.3a1 1 0 0 1-.7-1.7L9 9h-.2A1 1 0 0 1 8 7.3L12 3l4 4.3a1 1 0 0 1-.8 1.7H15l3 3.3a1 1 0 0 1-.7 1.7H17Z\"/><path d=\"M12 22v-3\"/>", "Satellite": "<path d=\"M13 7 9 3 5 7l4 4\"/><path d=\"m17 11 4 4-4 4-4-4\"/><path d=\"m8 12 4 4\"/><path d=\"m16 8 3-3\"/><path d=\"M9 21a6 6 0 0 0-6-6\"/>", "Plane": "<path d=\"M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z\"/>", "Building2": "<path d=\"M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z\"/><path d=\"M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2\"/><path d=\"M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2\"/><path d=\"M10 6h4\"/><path d=\"M10 10h4\"/><path d=\"M10 14h4\"/><path d=\"M10 18h4\"/>", "Globe2": "<path d=\"M21.54 15H17a2 2 0 0 0-2 2v4.54\"/><path d=\"M7 3.34V5a3 3 0 0 0 3 3a2 2 0 0 1 2 2c0 1.1.9 2 2 2a2 2 0 0 0 2-2c0-1.1.9-2 2-2h3.17\"/><path d=\"M11 21.95V18a2 2 0 0 0-2-2a2 2 0 0 1-2-2v-1a2 2 0 0 0-2-2H2.05\"/><circle cx=\"12\" cy=\"12\" r=\"10\"/>", "Coins": "<circle cx=\"8\" cy=\"8\" r=\"6\"/><path d=\"M18.09 10.37A6 6 0 1 1 10.34 18\"/><path d=\"M7 6h1v4\"/><path d=\"m16.71 13.88.7.71-2.82 2.82\"/>", "Map": "<path d=\"m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3z\"/><path d=\"M9 3v15\"/><path d=\"M15 6v15\"/>", "Database": "<ellipse cx=\"12\" cy=\"5\" rx=\"9\" ry=\"3\"/><path d=\"M3 5V19A9 3 0 0 0 21 19V5\"/><path d=\"M3 12A9 3 0 0 0 21 12\"/>", "Ruler": "<path d=\"M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z\"/><path d=\"m14.5 12.5 2-2\"/><path d=\"m11.5 9.5 2-2\"/><path d=\"m8.5 6.5 2-2\"/><path d=\"m17.5 15.5 2-2\"/>", "Calculator": "<rect width=\"16\" height=\"20\" x=\"4\" y=\"2\" rx=\"2\"/><line x1=\"8\" x2=\"16\" y1=\"6\" y2=\"6\"/><line x1=\"16\" x2=\"16\" y1=\"14\" y2=\"18\"/><path d=\"M16 10h.01\"/><path d=\"M12 10h.01\"/><path d=\"M8 10h.01\"/><path d=\"M12 14h.01\"/><path d=\"M8 14h.01\"/><path d=\"M12 18h.01\"/><path d=\"M8 18h.01\"/>", "Library": "<path d=\"m16 6 4 14\"/><path d=\"M12 6v14\"/><path d=\"M8 8v12\"/><path d=\"M4 4v16\"/>", "ShieldCheck": "<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\"/><path d=\"m9 12 2 2 4-4\"/>", "FileText": "<path d=\"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z\"/><path d=\"M14 2v4a2 2 0 0 0 2 2h4\"/><path d=\"M16 13H8\"/><path d=\"M16 17H8\"/><path d=\"M10 9H8\"/>", "Download": "<path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><polyline points=\"7 10 12 15 17 10\"/><line x1=\"12\" x2=\"12\" y1=\"15\" y2=\"3\"/>", "ArrowRight": "<path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/>", "ArrowLeft": "<path d=\"m12 19-7-7 7-7\"/><path d=\"M19 12H5\"/>", "AlertTriangle": "<path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z\"/><path d=\"M12 9v4\"/><path d=\"M12 17h.01\"/>", "ChevronRight": "<path d=\"m9 18 6-6-6-6\"/>", "X": "<path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/>", "Layers": "<path d=\"M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z\"/><path d=\"m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65\"/><path d=\"m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65\"/>", "Activity": "<path d=\"M22 12h-4l-3 9L9 3l-3 9H2\"/>", "Target": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><circle cx=\"12\" cy=\"12\" r=\"6\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/>", "Wind": "<path d=\"M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2\"/><path d=\"M9.6 4.6A2 2 0 1 1 11 8H2\"/><path d=\"M12.6 19.4A2 2 0 1 0 14 16H2\"/>", "CloudSun": "<path d=\"M12 2v2\"/><path d=\"m4.93 4.93 1.41 1.41\"/><path d=\"M20 12h2\"/><path d=\"m19.07 4.93-1.41 1.41\"/><path d=\"M15.947 12.65a4 4 0 0 0-5.925-4.128\"/><path d=\"M13 22H7a5 5 0 1 1 4.9-6H13a3 3 0 0 1 0 6Z\"/>", "GitCompareArrows": "<circle cx=\"5\" cy=\"6\" r=\"3\"/><path d=\"M12 6h5a2 2 0 0 1 2 2v7\"/><path d=\"m15 9-3-3 3-3\"/><circle cx=\"19\" cy=\"18\" r=\"3\"/><path d=\"M12 18H7a2 2 0 0 1-2-2V9\"/><path d=\"m9 15 3 3-3 3\"/>", "Radio": "<path d=\"M4.9 19.1C1 15.2 1 8.8 4.9 4.9\"/><path d=\"M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/><path d=\"M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5\"/><path d=\"M19.1 4.9C23 8.8 23 15.1 19.1 19\"/>", "Building": "<rect width=\"16\" height=\"20\" x=\"4\" y=\"2\" rx=\"2\" ry=\"2\"/><path d=\"M9 22v-4h6v4\"/><path d=\"M8 6h.01\"/><path d=\"M16 6h.01\"/><path d=\"M12 6h.01\"/><path d=\"M12 10h.01\"/><path d=\"M12 14h.01\"/><path d=\"M16 10h.01\"/><path d=\"M16 14h.01\"/><path d=\"M8 10h.01\"/><path d=\"M8 14h.01\"/>", "TowerControl": "<path d=\"M18.2 12.27 20 6H4l1.8 6.27a1 1 0 0 0 .95.73h10.5a1 1 0 0 0 .96-.73Z\"/><path d=\"M8 13v9\"/><path d=\"M16 22v-9\"/><path d=\"m9 6 1 7\"/><path d=\"m15 6-1 7\"/><path d=\"M12 6V2\"/><path d=\"M13 2h-2\"/>", "Check": "<path d=\"M20 6 9 17l-5-5\"/>", "CircleDot": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><circle cx=\"12\" cy=\"12\" r=\"1\"/>", "Menu": "<line x1=\"4\" x2=\"20\" y1=\"12\" y2=\"12\"/><line x1=\"4\" x2=\"20\" y1=\"6\" y2=\"6\"/><line x1=\"4\" x2=\"20\" y1=\"18\" y2=\"18\"/>", "ArrowUpRight": "<path d=\"M7 7h10v10\"/><path d=\"M7 17 17 7\"/>", "LayoutDashboard": "<rect width=\"7\" height=\"9\" x=\"3\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"5\" x=\"14\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"9\" x=\"14\" y=\"12\" rx=\"1\"/><rect width=\"7\" height=\"5\" x=\"3\" y=\"16\" rx=\"1\"/>", "Sparkles": "<path d=\"M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z\"/>", "Send": "<path d=\"M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z\"/><path d=\"m21.854 2.147-10.94 10.939\"/>", "Gauge": "<path d=\"m12 14 4-4\"/><path d=\"M3.34 19a10 10 0 1 1 17.32 0\"/>", "Thermometer": "<path d=\"M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z\"/>", "Droplets": "<path d=\"M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 4.8 7 3c-.3 1.8-1.15 3.13-2.29 4.06S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05z\"/><path d=\"M12.56 6.6A10.97 10.97 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97\"/>", "Route": "<circle cx=\"6\" cy=\"19\" r=\"3\"/><path d=\"M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15\"/><circle cx=\"18\" cy=\"5\" r=\"3\"/>", "BarChart3": "<path d=\"M3 3v18h18\"/><path d=\"M18 17V9\"/><path d=\"M13 17V5\"/><path d=\"M8 17v-3\"/>"};
+
+function __mkIcon(name){
+  return function Icon(props){
+    var size = props.size==null?24:props.size;
+    var color = props.color||"currentColor";
+    return React.createElement("svg", {
+      width:size, height:size, viewBox:"0 0 24 24", fill:"none",
+      stroke:color, strokeWidth:2, strokeLinecap:"round", strokeLinejoin:"round",
+      className:props.className, style:props.style,
+      dangerouslySetInnerHTML:{__html:__ICON_PATHS[name]||""}
+    });
+  };
+}
+const Leaf = __mkIcon("Leaf");
+const TreePine = __mkIcon("TreePine");
+const Satellite = __mkIcon("Satellite");
+const Plane = __mkIcon("Plane");
+const Building2 = __mkIcon("Building2");
+const Globe2 = __mkIcon("Globe2");
+const Coins = __mkIcon("Coins");
+const MapIcon = __mkIcon("Map");
+const Database = __mkIcon("Database");
+const Ruler = __mkIcon("Ruler");
+const CalcIcon = __mkIcon("Calculator");
+const Library = __mkIcon("Library");
+const ShieldCheck = __mkIcon("ShieldCheck");
+const FileText = __mkIcon("FileText");
+const Download = __mkIcon("Download");
+const ArrowRight = __mkIcon("ArrowRight");
+const ArrowLeft = __mkIcon("ArrowLeft");
+const AlertTriangle = __mkIcon("AlertTriangle");
+const ChevronRight = __mkIcon("ChevronRight");
+const X = __mkIcon("X");
+const Layers = __mkIcon("Layers");
+const Activity = __mkIcon("Activity");
+const Target = __mkIcon("Target");
+const Wind = __mkIcon("Wind");
+const CloudSun = __mkIcon("CloudSun");
+const GitCompareArrows = __mkIcon("GitCompareArrows");
+const Radio = __mkIcon("Radio");
+const Building = __mkIcon("Building");
+const TowerControl = __mkIcon("TowerControl");
+const Check = __mkIcon("Check");
+const CircleDot = __mkIcon("CircleDot");
+const Menu = __mkIcon("Menu");
+const ArrowUpRight = __mkIcon("ArrowUpRight");
+const LayoutDashboard = __mkIcon("LayoutDashboard");
+const Sparkles = __mkIcon("Sparkles");
+const Send = __mkIcon("Send");
+const GaugeIcon = __mkIcon("Gauge");
+const Thermometer = __mkIcon("Thermometer");
+const Droplets = __mkIcon("Droplets");
+const Route = __mkIcon("Route");
+const BarChart3 = __mkIcon("BarChart3");
+
+// ============================================================================
+// data.js — Static demo data + i18n dictionary.
+// Structured so a backend/API can replace these exports later without touching
+// the component layer (every consumer imports from here).
+// ============================================================================
+
+// --- Demo afforestation sites (coordinates labelled DEMO, not official) -----
+const SITES = [
+  {
+    site_id: "JO-AJ-001",
+    site_name_en: "Kufranja Reforestation",
+    site_name_ar: "تحريج كفرنجة",
+    governorate_en: "Ajloun",
+    governorate_ar: "عجلون",
+    latitude: 32.2912,
+    longitude: 35.7053,
+    demo_coords: true,
+    planted_trees: 412000,
+    survival_rate: 0.86,
+    area_dunums: 5400,
+    planting_year: 2022,
+    species_list_en: ["Aleppo Pine", "Carob", "Wild Olive"],
+    species_list_ar: ["صنوبر حلبي", "خروب", "زيتون بري"],
+    water_source_en: "Rain-fed + supplemental",
+    water_source_ar: "بعلي + ري تكميلي",
+    project_status_en: "Active monitoring",
+    project_status_ar: "قيد المتابعة",
+    satellite_source: "Sentinel-2",
+    baseline_image_date: "2021-09-15",
+    monitoring_image_date: "2025-09-12",
+    ndvi_before: 0.21,
+    ndvi_after: 0.44,
+    co2_factor: 11.52,
+    confidence_level: "Medium",
+    mrv_readiness_score: 72,
+    carbon_credit_readiness_status_en: "Pre-feasibility",
+    carbon_credit_readiness_status_ar: "ما قبل الجدوى",
+    source_notes_en: "Demo coordinates. NDVI from public Sentinel-2 composites.",
+    source_notes_ar: "إحداثيات تجريبية. مؤشر NDVI من مركّبات Sentinel-2 العامة.",
+  },
+  {
+    site_id: "JO-KR-002",
+    site_name_en: "Lajjun Dam Catchment",
+    site_name_ar: "حوض سد اللجون",
+    governorate_en: "Karak",
+    governorate_ar: "الكرك",
+    latitude: 31.2630,
+    longitude: 35.8419,
+    demo_coords: true,
+    planted_trees: 188000,
+    survival_rate: 0.74,
+    area_dunums: 3100,
+    planting_year: 2023,
+    species_list_en: ["Atlantic Pistachio", "Almond", "Aleppo Pine"],
+    species_list_ar: ["بطم أطلسي", "لوز", "صنوبر حلبي"],
+    water_source_en: "Rain-fed",
+    water_source_ar: "بعلي",
+    project_status_en: "Establishment phase",
+    project_status_ar: "مرحلة التأسيس",
+    satellite_source: "Sentinel-2",
+    baseline_image_date: "2022-10-01",
+    monitoring_image_date: "2025-10-04",
+    ndvi_before: 0.16,
+    ndvi_after: 0.31,
+    co2_factor: 9.8,
+    confidence_level: "Low",
+    mrv_readiness_score: 54,
+    carbon_credit_readiness_status_en: "Data gathering",
+    carbon_credit_readiness_status_ar: "جمع البيانات",
+    source_notes_en: "Demo coordinates. Survival from sampled field plots.",
+    source_notes_ar: "إحداثيات تجريبية. نسبة البقاء من عينات حقلية.",
+  },
+  {
+    site_id: "JO-KR-003",
+    site_name_en: "Juthoor Project",
+    site_name_ar: "مشروع جذور",
+    governorate_en: "Karak",
+    governorate_ar: "الكرك",
+    latitude: 31.1850,
+    longitude: 35.7020,
+    demo_coords: true,
+    planted_trees: 96000,
+    survival_rate: 0.81,
+    area_dunums: 1450,
+    planting_year: 2023,
+    species_list_en: ["Wild Olive", "Carob", "Fig"],
+    species_list_ar: ["زيتون بري", "خروب", "تين"],
+    water_source_en: "Drip irrigation",
+    water_source_ar: "ري بالتنقيط",
+    project_status_en: "Active monitoring",
+    project_status_ar: "قيد المتابعة",
+    satellite_source: "Sentinel-2",
+    baseline_image_date: "2022-08-20",
+    monitoring_image_date: "2025-08-18",
+    ndvi_before: 0.19,
+    ndvi_after: 0.40,
+    co2_factor: 12.4,
+    confidence_level: "Medium",
+    mrv_readiness_score: 68,
+    carbon_credit_readiness_status_en: "Pre-feasibility",
+    carbon_credit_readiness_status_ar: "ما قبل الجدوى",
+    source_notes_en: "Demo coordinates. Drip-irrigated, higher survival expected.",
+    source_notes_ar: "إحداثيات تجريبية. ري بالتنقيط مع نسبة بقاء أعلى متوقعة.",
+  },
+  {
+    site_id: "JO-KR-004",
+    site_name_en: "Qatraneh Rangeland",
+    site_name_ar: "مراعي القطرانة",
+    governorate_en: "Karak",
+    governorate_ar: "الكرك",
+    latitude: 31.2480,
+    longitude: 36.0530,
+    demo_coords: true,
+    planted_trees: 134000,
+    survival_rate: 0.63,
+    area_dunums: 4200,
+    planting_year: 2024,
+    species_list_en: ["Saltbush", "Acacia", "Tamarisk"],
+    species_list_ar: ["قطف", "أكاسيا", "أثل"],
+    water_source_en: "Rain-fed (arid)",
+    water_source_ar: "بعلي (جاف)",
+    project_status_en: "At-risk (low rainfall)",
+    project_status_ar: "معرّض للخطر (أمطار منخفضة)",
+    satellite_source: "Landsat 8/9",
+    baseline_image_date: "2023-11-10",
+    monitoring_image_date: "2025-11-08",
+    ndvi_before: 0.11,
+    ndvi_after: 0.18,
+    co2_factor: 6.2,
+    confidence_level: "Low",
+    mrv_readiness_score: 41,
+    carbon_credit_readiness_status_en: "Data gathering",
+    carbon_credit_readiness_status_ar: "جمع البيانات",
+    source_notes_en: "Demo coordinates. Drought stress flagged in risk layer.",
+    source_notes_ar: "إحداثيات تجريبية. إجهاد الجفاف مسجّل في طبقة المخاطر.",
+  },
+  {
+    site_id: "JO-MA-005",
+    site_name_en: "Petra Visitor Entrance",
+    site_name_ar: "مدخل زوّار البتراء",
+    governorate_en: "Ma'an",
+    governorate_ar: "معان",
+    latitude: 30.3285,
+    longitude: 35.4444,
+    demo_coords: true,
+    planted_trees: 28000,
+    survival_rate: 0.88,
+    area_dunums: 520,
+    planting_year: 2022,
+    species_list_en: ["Date Palm", "Oleander", "Wild Olive"],
+    species_list_ar: ["نخيل", "دفلى", "زيتون بري"],
+    water_source_en: "Treated wastewater",
+    water_source_ar: "مياه معالجة",
+    project_status_en: "Active monitoring",
+    project_status_ar: "قيد المتابعة",
+    satellite_source: "Sentinel-2",
+    baseline_image_date: "2021-07-12",
+    monitoring_image_date: "2025-07-10",
+    ndvi_before: 0.14,
+    ndvi_after: 0.36,
+    co2_factor: 13.1,
+    confidence_level: "Medium",
+    mrv_readiness_score: 70,
+    carbon_credit_readiness_status_en: "Pre-feasibility",
+    carbon_credit_readiness_status_ar: "ما قبل الجدوى",
+    source_notes_en: "Demo coordinates. Irrigated landscape planting near heritage site.",
+    source_notes_ar: "إحداثيات تجريبية. زراعة مرويّة قرب موقع تراثي.",
+  },
+  {
+    site_id: "JO-ZA-006",
+    site_name_en: "Ghraysa Plantation",
+    site_name_ar: "تحريج غريسة",
+    governorate_en: "Zarqa",
+    governorate_ar: "الزرقاء",
+    latitude: 32.1340,
+    longitude: 36.2010,
+    demo_coords: true,
+    planted_trees: 76000,
+    survival_rate: 0.69,
+    area_dunums: 1900,
+    planting_year: 2024,
+    species_list_en: ["Aleppo Pine", "Eucalyptus", "Acacia"],
+    species_list_ar: ["صنوبر حلبي", "كينا", "أكاسيا"],
+    water_source_en: "Rain-fed + supplemental",
+    water_source_ar: "بعلي + ري تكميلي",
+    project_status_en: "Establishment phase",
+    project_status_ar: "مرحلة التأسيس",
+    satellite_source: "Sentinel-2",
+    baseline_image_date: "2023-09-25",
+    monitoring_image_date: "2025-09-22",
+    ndvi_before: 0.13,
+    ndvi_after: 0.27,
+    co2_factor: 8.9,
+    confidence_level: "Low",
+    mrv_readiness_score: 49,
+    carbon_credit_readiness_status_en: "Data gathering",
+    carbon_credit_readiness_status_ar: "جمع البيانات",
+    source_notes_en: "Demo coordinates. Mixed survival across blocks.",
+    source_notes_ar: "إحداثيات تجريبية. نسب بقاء متفاوتة بين القطع.",
+  },
+];
+
+const NATIONAL = {
+  total_planted: 2155273,
+  national_target: 10000000,
+  default_proxy_factor: 11.52, // kg CO2 / tree / year
+};
+
+// Governorate roll-up for charts (demo)
+const TREES_BY_GOV = [
+  { gov_en: "Ajloun", gov_ar: "عجلون", trees: 412000 },
+  { gov_en: "Karak", gov_ar: "الكرك", trees: 418000 },
+  { gov_en: "Ma'an", gov_ar: "معان", trees: 28000 },
+  { gov_en: "Zarqa", gov_ar: "الزرقاء", trees: 76000 },
+  { gov_en: "Balqa", gov_ar: "البلقاء", trees: 246000 },
+  { gov_en: "Irbid", gov_ar: "إربد", trees: 533000 },
+  { gov_en: "Jerash", gov_ar: "جرش", trees: 198000 },
+  { gov_en: "Madaba", gov_ar: "مادبا", trees: 244273 },
+];
+
+// NDVI time series per site (demo monthly composites)
+const NDVI_SERIES = {
+  "JO-AJ-001": [
+    { t: "2021-09", v: 0.21 }, { t: "2022-03", v: 0.26 }, { t: "2022-09", v: 0.30 },
+    { t: "2023-03", v: 0.33 }, { t: "2023-09", v: 0.37 }, { t: "2024-03", v: 0.40 },
+    { t: "2024-09", v: 0.42 }, { t: "2025-03", v: 0.43 }, { t: "2025-09", v: 0.44 },
+  ],
+  "JO-KR-002": [
+    { t: "2022-10", v: 0.16 }, { t: "2023-04", v: 0.19 }, { t: "2023-10", v: 0.22 },
+    { t: "2024-04", v: 0.25 }, { t: "2024-10", v: 0.24 }, { t: "2025-04", v: 0.29 },
+    { t: "2025-10", v: 0.31 },
+  ],
+  "JO-KR-003": [
+    { t: "2022-08", v: 0.19 }, { t: "2023-02", v: 0.24 }, { t: "2023-08", v: 0.29 },
+    { t: "2024-02", v: 0.34 }, { t: "2024-08", v: 0.37 }, { t: "2025-02", v: 0.39 },
+    { t: "2025-08", v: 0.40 },
+  ],
+  "JO-KR-004": [
+    { t: "2023-11", v: 0.11 }, { t: "2024-05", v: 0.14 }, { t: "2024-11", v: 0.13 },
+    { t: "2025-05", v: 0.17 }, { t: "2025-11", v: 0.18 },
+  ],
+  "JO-MA-005": [
+    { t: "2021-07", v: 0.14 }, { t: "2022-01", v: 0.20 }, { t: "2022-07", v: 0.25 },
+    { t: "2023-01", v: 0.29 }, { t: "2023-07", v: 0.32 }, { t: "2024-01", v: 0.34 },
+    { t: "2024-07", v: 0.35 }, { t: "2025-07", v: 0.36 },
+  ],
+  "JO-ZA-006": [
+    { t: "2023-09", v: 0.13 }, { t: "2024-03", v: 0.17 }, { t: "2024-09", v: 0.20 },
+    { t: "2025-03", v: 0.24 }, { t: "2025-09", v: 0.27 },
+  ],
+};
+
+// --- Pure calculation helpers (real-ready, no backend needed) ---------------
+function liveTrees(planted, survival) { return Math.round(planted * survival); }
+function treeDensity(live, dunums) { return dunums > 0 ? live / dunums : 0; }
+function annualCo2Kg(live, factor) { return live * factor; }
+function annualO2Kg(co2Kg) { return co2Kg * 0.727; }
+function crownAreaM2(crownWidth) { return Math.PI * Math.pow(crownWidth / 2, 2); }
+function canopyCoverPct(crownArea, live, dunums) {
+  const siteM2 = dunums * 1000;
+  if (siteM2 <= 0) return 0;
+  return (crownArea * live) / siteM2 * 100;
+}
+
+// Satellite analytics
+function calculateNDVI(red, nir) {
+  if (nir + red === 0) return 0;
+  return (nir - red) / (nir + red);
+}
+function calculateNDVIChange(before, after) {
+  if (before === 0) return 0;
+  return ((after - before) / Math.abs(before)) * 100;
+}
+function estimateVegetationGain(areaM2, ndviBefore, ndviAfter) {
+  // Rough indicator only — NOT verified sequestration.
+  const delta = Math.max(0, ndviAfter - ndviBefore);
+  return areaM2 * delta; // unitless "green area" proxy
+}
+function calculateSatelliteConfidence(source, fieldValidation, drone, multiYear) {
+  if (multiYear) return "Very High";
+  if (drone) return "High";
+  if (source === "high-res" && fieldValidation) return "Medium-High";
+  if (source === "Sentinel-2" && fieldValidation) return "Medium";
+  return "Medium-Low";
+}
+
+// --- Methodology levels -----------------------------------------------------
+const METHOD_LEVELS = [
+  {
+    n: 1,
+    title_en: "Proxy Estimate", title_ar: "تقدير تقريبي",
+    data_en: "Tree count + survival rate + conservative CO₂ factor",
+    data_ar: "عدد الأشجار + نسبة البقاء + معامل كربون متحفظ",
+    out_en: "Order-of-magnitude annual CO₂", out_ar: "تقدير أولي لكمية CO₂ السنوية",
+    conf: "Low", conf_ar: "منخفضة",
+    use_en: "Early screening, portfolio overview",
+    use_ar: "فحص أولي ونظرة عامة على المحفظة",
+  },
+  {
+    n: 2,
+    title_en: "International Allometric Proxy", title_ar: "تقدير ألومتري دولي",
+    data_en: "Species, DBH, height, crown width + international equations",
+    data_ar: "النوع، قطر الجذع، الطول، عرض التاج + معادلات دولية",
+    out_en: "Biomass-based CO₂ estimate", out_ar: "تقدير CO₂ قائم على الكتلة الحيوية",
+    conf: "Medium", conf_ar: "متوسطة",
+    use_en: "Pre-feasibility, PDD scoping",
+    use_ar: "ما قبل الجدوى وتحديد نطاق وثيقة التصميم",
+  },
+  {
+    n: 3,
+    title_en: "Measurement-Based Annual Change", title_ar: "تغيّر سنوي قائم على القياس",
+    data_en: "Repeated measurements of the same trees across years",
+    data_ar: "قياسات متكررة لنفس الأشجار عبر السنوات",
+    out_en: "Measured annual carbon increment", out_ar: "نمو كربوني سنوي مقاس",
+    conf: "High", conf_ar: "عالية",
+    use_en: "Verification-grade monitoring",
+    use_ar: "متابعة بمستوى التحقق",
+  },
+  {
+    n: 4,
+    title_en: "Jordan-Calibrated Factors", title_ar: "معاملات معايرة أردنية",
+    data_en: "Local CO₂/tree/year factors by species, location, age, water source",
+    data_ar: "معاملات محلية CO₂/شجرة/سنة حسب النوع والموقع والعمر ومصدر المياه",
+    out_en: "National Jordan carbon factor library", out_ar: "مكتبة معاملات كربون أردنية وطنية",
+    conf: "Very High", conf_ar: "عالية جداً",
+    use_en: "National MRV & registry submissions",
+    use_ar: "القياس الوطني والتقديم للسجلات",
+  },
+];
+
+// --- Carbon credit pathway --------------------------------------------------
+const PATHWAY = [
+  ["Select eligible project site", "اختيار موقع مشروع مؤهل"],
+  ["Confirm land ownership & carbon rights", "تأكيد ملكية الأرض وحقوق الكربون"],
+  ["Define GIS boundary", "تحديد الحدود الجغرافية"],
+  ["Establish baseline", "تأسيس خط الأساس"],
+  ["Prove additionality", "إثبات الإضافية"],
+  ["Select standard (e.g. Verra VM0047)", "اختيار معيار (مثل Verra VM0047)"],
+  ["Prepare PDD", "إعداد وثيقة تصميم المشروع"],
+  ["Prepare monitoring plan", "إعداد خطة المتابعة"],
+  ["Third-party validation", "التحقق المسبق من طرف ثالث"],
+  ["Registration", "التسجيل"],
+  ["Monitoring", "المتابعة"],
+  ["Third-party verification", "التحقق من طرف ثالث"],
+  ["Issuance", "الإصدار"],
+  ["Buyer eligibility assessment", "تقييم أهلية المشتري"],
+  ["Sale / retirement / transfer", "البيع / الإلغاء / النقل"],
+];
+
+// --- Sales options ----------------------------------------------------------
+const SALES = [
+  {
+    icon: "tower",
+    title_en: "Aviation Authority Coordination Channel",
+    title_ar: "قناة تنسيق هيئة الطيران",
+    body_en: "Can support coordination, demand mapping, and alignment with aviation-sector requirements — but is not automatically the direct buyer.",
+    body_ar: "يمكنها دعم التنسيق ورسم خرائط الطلب والمواءمة مع متطلبات قطاع الطيران، لكنها ليست المشتري المباشر تلقائياً.",
+  },
+  {
+    icon: "plane",
+    title_en: "Airlines & Aviation Operators",
+    title_ar: "شركات الطيران والمشغّلون",
+    body_en: "Potential buyers if credits become eligible for aviation-sector claims or compliance needs.",
+    body_ar: "مشترون محتملون إذا أصبحت الأرصدة مؤهلة لمطالبات قطاع الطيران أو متطلبات الامتثال.",
+  },
+  {
+    icon: "building",
+    title_en: "Airport Operators & Logistics",
+    title_ar: "مشغّلو المطارات والخدمات اللوجستية",
+    body_en: "Potential ESG or voluntary climate buyers across aviation logistics.",
+    body_ar: "مشترون محتملون ضمن معايير ESG أو السوق الطوعي في الخدمات اللوجستية للطيران.",
+  },
+  {
+    icon: "leaf",
+    title_en: "Voluntary Carbon Market Buyers",
+    title_ar: "مشترو السوق الطوعي للكربون",
+    body_en: "Corporates seeking high-integrity nature-based credits.",
+    body_ar: "شركات تبحث عن أرصدة طبيعية عالية النزاهة.",
+  },
+  {
+    icon: "globe",
+    title_en: "Article 6 Buyers",
+    title_ar: "مشترو المادة 6",
+    body_en: "Sovereign or institutional buyers requiring authorization and corresponding adjustments.",
+    body_ar: "مشترون سياديون أو مؤسسيون يتطلبون التفويض والتعديلات المقابلة.",
+  },
+  {
+    icon: "coins",
+    title_en: "Climate Finance & Donor Funding",
+    title_ar: "التمويل المناخي والمنح",
+    body_en: "Grants, results-based finance, and climate funds.",
+    body_ar: "منح وتمويل قائم على النتائج وصناديق مناخية.",
+  },
+];
+
+const REPORTS = [
+  ["Site Carbon Impact Report", "تقرير الأثر الكربوني للموقع"],
+  ["MRV Readiness Report", "تقرير جاهزية القياس والتحقق"],
+  ["Jordan Tree Carbon Factor Library v0.1", "مكتبة معاملات الكربون الأردنية v0.1"],
+  ["Verra Pre-Feasibility Checklist", "قائمة جدوى Verra الأولية"],
+  ["Article 6 Readiness Checklist", "قائمة جاهزية المادة 6"],
+  ["Aviation-Sector Buyer Options Memo", "مذكرة خيارات مشتري قطاع الطيران"],
+];
+
+const DATA_ROOM_TABS = [
+  ["Overview", "نظرة عامة"],
+  ["Satellite Images", "صور الأقمار"],
+  ["GIS Boundaries", "الحدود الجغرافية"],
+  ["Tree Inventory", "جرد الأشجار"],
+  ["Field Measurements", "القياسات الميدانية"],
+  ["Carbon Calculations", "حسابات الكربون"],
+  ["MRV Evidence", "أدلة القياس والتحقق"],
+  ["Carbon Credit Readiness", "جاهزية أرصدة الكربون"],
+  ["Article 6 Readiness", "جاهزية المادة 6"],
+  ["Buyer / Sales Options", "خيارات البيع"],
+  ["Documents & Sources", "الوثائق والمصادر"],
+];
+
+const RS_WORKFLOW = [
+  ["Import site boundary (KML, GeoJSON, shapefile)", "استيراد حدود الموقع (KML / GeoJSON / Shapefile)"],
+  ["Load satellite imagery before planting", "تحميل صور الأقمار قبل الزراعة"],
+  ["Load satellite imagery after planting", "تحميل صور الأقمار بعد الزراعة"],
+  ["Remove clouds, select clean images", "إزالة الغيوم واختيار صور نظيفة"],
+  ["Calculate NDVI & vegetation indices", "حساب NDVI ومؤشرات الغطاء النباتي"],
+  ["Compare before & after condition", "مقارنة الحالة قبل وبعد"],
+  ["Overlay tree GPS points & field data", "إسقاط نقاط GPS للأشجار والبيانات الميدانية"],
+  ["Connect satellite evidence to carbon records", "ربط أدلة الأقمار بسجلات الكربون"],
+  ["Generate MRV-ready monitoring report", "إنشاء تقرير متابعة جاهز للقياس والتحقق"],
+  ["Export PDF, CSV, GeoJSON, screenshots", "تصدير PDF و CSV و GeoJSON ولقطات"],
+];
+
+
+
+// ============================================================================
+// i18n + tokens
+// ============================================================================
+const L = createContext({ lang: "en", t: (en) => en, dir: "ltr" });
+const useL = () => useContext(L);
+function makeT(lang) {
+  return (en, ar) => (lang === "ar" ? (ar !== undefined ? ar : en) : en);
+}
+
+// Governmental-but-dashboard identity: deep forest canvas, sand panels, gold accents.
+const C = {
+  // Light governmental palette. Names kept stable so the whole UI re-themes at once.
+  ink: "#1f2a24",            // primary text (deep charcoal-green)
+  forest: "#1c5a40",         // accent green (headings/icons)
+  forestDeep: "#ffffff",     // app canvas → white
+  canopy: "#1c7a4e",         // vivid accent (buttons, active)
+  panel: "#ffffff",          // cards/panels → white
+  panelLt: "#f4f1e8",        // subtle inset fill (sand)
+  border: "#e4ddcb",         // hairline borders
+  borderLt: "#d6cdb6",
+  olive: "#6b7f43", oliveLt: "#7d9150", moss: "#5a8f3c",
+  sand: "#efe9da", sandLt: "#faf7ef",
+  blue: "#2f6f93", blueLt: "#3f86ad",
+  gold: "#b08a3e", goldLt: "#c2a052",
+  text: "#1f2a24",           // body text
+  dim: "#7a8079",            // muted text
+  // page background (sidebar + main)
+  appBg: "#f5f2ea", sidebarBg: "#ffffff", topbar: "rgba(255,255,255,0.92)",
+  inputBg: "#faf7ef", codeBg: "#1c2a23", tooltipBg: "#ffffff",
+  grid: "#ece6d8", track: "#ece6d8",
+};
+const CONF = { "Low": "#c2904a", "Medium-Low": "#c2904a", "Medium": "#3f86ad",
+  "Medium-High": "#3576a0", "High": "#5a9e6f", "Very High": "#93a86a" };
+const confAr = { "Low": "منخفضة", "Medium-Low": "منخفضة-متوسطة", "Medium": "متوسطة",
+  "Medium-High": "متوسطة-عالية", "High": "عالية", "Very High": "عالية جداً" };
+function nf(n, d = 0) { return n.toLocaleString(undefined, { maximumFractionDigits: d, minimumFractionDigits: d }); }
+function compact(n) {
+  if (n >= 1e6) return (n / 1e6).toFixed(1) + "M";
+  if (n >= 1e3) return (n / 1e3).toFixed(1) + "k";
+  return String(n);
+}
+
+function useCountUp(target, run, dur = 1300) {
+  const [v, setV] = useState(0);
+  useEffect(() => {
+    if (!run) return;
+    const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    if (reduce) { setV(target); return; }
+    let raf, t0;
+    const tick = (t) => { if (!t0) t0 = t; const p = Math.min(1, (t - t0) / dur);
+      setV(target * (1 - Math.pow(1 - p, 3))); if (p < 1) raf = requestAnimationFrame(tick); };
+    raf = requestAnimationFrame(tick); return () => cancelAnimationFrame(raf);
+  }, [target, run, dur]);
+  return v;
+}
+
+function useClock() {
+  const [t, setT] = useState(new Date());
+  useEffect(() => { const i = setInterval(() => setT(new Date()), 1000); return () => clearInterval(i); }, []);
+  return t;
+}
+
+// ----------------------------------------------------------------------------
+// shared bits
+// ----------------------------------------------------------------------------
+function Panel({ children, className = "", pad = "p-5" }) {
+  return (
+    <div className={`rounded-2xl ${pad} ${className}`}
+      style={{ background: C.panel, border: `1px solid ${C.border}` }}>{children}</div>
+  );
+}
+function SectionTitle({ icon: Icon, children, sub }) {
+  return (
+    <div className="flex items-center gap-3 mb-4">
+      {Icon && <div className="grid place-items-center h-9 w-9 rounded-xl shrink-0"
+        style={{ background: `linear-gradient(140deg, ${C.canopy}, ${C.olive})` }}><Icon size={18} color="#fff" /></div>}
+      <div>
+        <h2 className="text-[15px] font-bold tracking-tight" style={{ color: C.text }}>{children}</h2>
+        {sub && <p className="text-[11px]" style={{ color: C.dim }}>{sub}</p>}
+      </div>
+    </div>
+  );
+}
+function ConfBadge({ level, big }) {
+  const { lang } = useL();
+  const c = CONF[level] || C.dim;
+  const label = lang === "ar" ? (confAr[level] || level) : level;
+  return (
+    <span className={`inline-flex items-center gap-1.5 rounded-full font-semibold ${big ? "px-3 py-1.5 text-xs" : "px-2.5 py-1 text-[11px]"}`}
+      style={{ color: c, background: c + "1e", border: `1px solid ${c}44` }}>
+      <CircleDot size={big ? 12 : 10} /> {label}
+    </span>
+  );
+}
+function Tabs({ items, active, onChange }) {
+  return (
+    <div className="flex gap-1 flex-wrap">
+      {items.map((it, i) => (
+        <button key={i} onClick={() => onChange(i)}
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[12px] font-semibold transition"
+          style={active === i ? { background: C.canopy, color: "#fff" } : { background: C.panelLt, color: C.dim, border: `1px solid ${C.border}` }}>
+          {it.icon} {it.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+// ============================================================================
+// Real satellite tiles — Esri World Imagery (live, key-less). Integration-ready.
+// ============================================================================
+const TILE_SOURCES = {
+  satellite: { url: (z, x, y) => `https://services.arcgisonline.com/arcgis/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`, attribution: "Esri, Maxar" },
+  street: { url: (z, x, y) => `https://services.arcgisonline.com/arcgis/rest/services/World_Street_Map/MapServer/tile/${z}/${y}/${x}`, attribution: "Esri" },
+};
+function lonLatToTile(lat, lon, z) {
+  const n = 2 ** z;
+  const x = ((lon + 180) / 360) * n;
+  const latR = (lat * Math.PI) / 180;
+  const y = ((1 - Math.asinh(Math.tan(latR)) / Math.PI) / 2) * n;
+  return { x, y };
+}
+function TileImg({ src, mode }) {
+  const [state, setState] = useState("load");
+  const filters = { after: "none", before: "saturate(0.45) brightness(1.05) sepia(0.16)", street: "none" };
+  return (
+    <div className="relative w-full h-full overflow-hidden" style={{ background: "#0c1a13" }}>
+      {state !== "ok" && <div className="absolute inset-0 grid place-items-center">
+        <span className="text-[9px]" style={{ color: state === "err" ? C.gold : C.olive }}>{state === "err" ? "—" : "···"}</span></div>}
+      <img src={src} alt="" loading="lazy" draggable={false} onLoad={() => setState("ok")} onError={() => setState("err")}
+        className="w-full h-full object-cover select-none" style={{ filter: filters[mode] || "none", opacity: state === "ok" ? 1 : 0, transition: "opacity .4s" }} />
+    </div>
+  );
+}
+function SatelliteMosaic({ site, mode = "after", zoom = 14, showNdvi = false, showBoundary = true }) {
+  const center = lonLatToTile(site.latitude, site.longitude, zoom);
+  const cx = Math.floor(center.x), cy = Math.floor(center.y);
+  const src = mode === "street" ? TILE_SOURCES.street : TILE_SOURCES.satellite;
+  const baseMode = mode === "ndvi" ? "after" : mode;
+  const strength = mode === "before" ? site.ndvi_before : site.ndvi_after;
+  const o = [-1, 0, 1];
+  return (
+    <div className="relative rounded-xl overflow-hidden" style={{ width: "100%", aspectRatio: "1/1", boxShadow: `inset 0 0 0 1px ${C.border}` }}>
+      <div className="grid h-full w-full" style={{ gridTemplateColumns: "repeat(3,1fr)", gridTemplateRows: "repeat(3,1fr)" }}>
+        {o.map((dy) => o.map((dx) => <TileImg key={`${dx}-${dy}`} src={src.url(zoom, cx + dx, cy + dy)} mode={baseMode} />))}
+      </div>
+      {(showNdvi || mode === "ndvi") && <div className="absolute inset-0 pointer-events-none mix-blend-multiply"
+        style={{ background: `radial-gradient(circle at 50% 52%, rgba(28,110,46,${0.15 + strength}) 0%, rgba(120,140,60,${0.2 + strength * 0.5}) 38%, rgba(168,120,60,0.32) 78%)` }} />}
+      {showBoundary && <svg className="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 100 100" preserveAspectRatio="none">
+        <polygon points="34,30 66,28 72,55 58,72 38,70 28,50" fill="none" stroke={C.goldLt} strokeWidth="0.8" strokeDasharray="2 1.5" opacity="0.9" /></svg>}
+      <div className="absolute pointer-events-none" style={{ left: "50%", top: "52%", transform: "translate(-50%,-50%)" }}>
+        <span className="absolute h-5 w-5 rounded-full" style={{ background: C.gold, opacity: 0.25, animation: "ping2 2.2s ease-out infinite", left: -10, top: -10 }} />
+        <span className="block h-2.5 w-2.5 rounded-full ring-2 ring-white" style={{ background: C.gold }} />
+      </div>
+      <div className="absolute top-1.5 start-1.5 text-[8px] px-1.5 py-0.5 rounded" style={{ background: "rgba(7,22,15,0.75)", color: C.moss }}>
+        z{zoom} · {site.latitude.toFixed(3)},{site.longitude.toFixed(3)}</div>
+      <div className="absolute bottom-1 end-1.5 text-[7px]" style={{ color: "rgba(255,255,255,0.7)", textShadow: "0 1px 2px rgba(0,0,0,.8)" }}>© {src.attribution}</div>
+    </div>
+  );
+}
+
+// ============================================================================
+// KPI card (BanglaTrees-style: big number + target %)
+// ============================================================================
+function KpiCard({ icon: Icon, label, value, sub, pct, accent = C.moss, run }) {
+  return (
+    <Panel pad="p-4" className="relative overflow-hidden">
+      <div className="flex items-start justify-between">
+        <span className="text-[11px] font-medium" style={{ color: C.dim }}>{label}</span>
+        <Icon size={15} style={{ color: accent }} />
+      </div>
+      <div className="mt-2 text-[1.7rem] font-bold leading-none tabular-nums" style={{ color: C.text, fontFamily: "Georgia, serif" }}>{value}</div>
+      {sub && <div className="mt-1 text-[10.5px]" style={{ color: accent }}>{sub}</div>}
+      {pct != null && (
+        <div className="mt-2.5">
+          <div className="h-1.5 rounded-full overflow-hidden" style={{ background: C.track }}>
+            <div className="h-full rounded-full transition-all duration-700" style={{ width: `${Math.min(100, pct)}%`, background: `linear-gradient(90deg, ${C.olive}, ${accent})` }} />
+          </div>
+        </div>
+      )}
+    </Panel>
+  );
+}
+
+function Gauge({ score, label }) {
+  const data = [{ value: score, fill: C.moss }];
+  return (
+    <div className="relative">
+      <ResponsiveContainer width="100%" height={140}>
+        <RadialBarChart innerRadius="72%" outerRadius="100%" data={data} startAngle={210} endAngle={-30}>
+          <PolarAngleAxis type="number" domain={[0, 100]} tick={false} />
+          <RadialBar background={{ fill: C.track }} dataKey="value" cornerRadius={20} />
+        </RadialBarChart>
+      </ResponsiveContainer>
+      <div className="absolute inset-0 grid place-items-center pointer-events-none" style={{ top: 6 }}>
+        <div className="text-center">
+          <div className="text-2xl font-bold tabular-nums" style={{ color: C.text, fontFamily: "Georgia, serif" }}>{score}</div>
+          <div className="text-[9px]" style={{ color: C.dim }}>{label || "/ 100"}</div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ============================================================================
+// VIEW: Dashboard
+// ============================================================================
+function DashboardView({ run }) {
+  const { t, lang } = useL();
+  const totalLive = useMemo(() => SITES.reduce((s, x) => s + liveTrees(x.planted_trees, x.survival_rate), 0), []);
+  const planted = NATIONAL.total_planted;
+  const surv = (totalLive / SITES.reduce((s, x) => s + x.planted_trees, 0)) * 100;
+  const co2 = totalLive * NATIONAL.default_proxy_factor / 1000;
+  const o2 = co2 * 0.727;
+  const progress = (planted / NATIONAL.national_target) * 100;
+  const mrvAvg = Math.round(SITES.reduce((s, x) => s + x.mrv_readiness_score, 0) / SITES.length);
+  const cPlanted = useCountUp(planted, run);
+
+  const govData = TREES_BY_GOV.map((g) => ({ name: lang === "ar" ? g.gov_ar : g.gov_en, trees: g.trees }));
+  const co2Monthly = [["Jan", 0.9, 1.0], ["Feb", 1.0, 1.0], ["Mar", 1.1, 1.1], ["Apr", 1.05, 1.1], ["May", 1.2, 1.2],
+    ["Jun", 1.15, 1.2]].map(([m, a, tg]) => ({ m, actual: a, target: tg }));
+  const revenue = [["Y1", 0], ["Y2", 0.4], ["Y3", 1.1], ["Y4", 2.0], ["Y5", 3.2]].map(([y, v]) => ({ y, v }));
+
+  return (
+    <div className="space-y-5">
+      {/* KPI row */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <KpiCard icon={TreePine} label={t("Trees Planted", "الأشجار المزروعة")} value={compact(Math.round(cPlanted))}
+          sub={t(`${progress.toFixed(1)}% of 10M target`, `${progress.toFixed(1)}% من هدف 10M`)} pct={progress} />
+        <KpiCard icon={Wind} label={t("CO₂ Sequestered (est.)", "CO₂ المحتجز (تقديري)")} value={`${nf(co2 / 1000, 1)} kt`}
+          sub={t("Proxy estimate · not credits", "تقدير تقريبي · ليست أرصدة")} accent={C.blueLt} />
+        <KpiCard icon={Coins} label={t("Carbon Revenue (potential)", "إيراد كربوني (محتمل)")} value="—"
+          sub={t("Pending issuance", "بانتظار الإصدار")} accent={C.goldLt} />
+        <KpiCard icon={Activity} label={t("Survival Rate", "نسبة البقاء")} value={`${surv.toFixed(0)}%`}
+          sub={t(`${compact(totalLive)} surviving`, `${compact(totalLive)} حية`)} pct={surv} accent={C.moss} />
+      </div>
+
+      {/* NDC + gauge band */}
+      <div className="grid lg:grid-cols-3 gap-5">
+        <Panel className="lg:col-span-2">
+          <SectionTitle icon={Target} sub={t("Toward the 10,000,000 tree national target", "نحو هدف 10,000,000 شجرة")}>
+            {t("NDC & National Target Progress", "تقدّم المساهمة الوطنية والهدف")}
+          </SectionTitle>
+          <div className="grid grid-cols-3 gap-3 mb-4">
+            {[[t("AFOLU", "الزراعة والغابات"), 28], [t("Unconditional", "غير مشروط"), 42], [t("Conditional", "مشروط"), 15]].map(([l, v], i) => (
+              <div key={i} className="rounded-xl p-3" style={{ background: C.panelLt }}>
+                <div className="text-xl font-bold tabular-nums" style={{ color: C.moss }}>{v}%</div>
+                <div className="text-[10px]" style={{ color: C.dim }}>{l}</div>
+              </div>
+            ))}
+          </div>
+          <ResponsiveContainer width="100%" height={180}>
+            <BarChart data={co2Monthly} margin={{ top: 4, right: 6, left: -22, bottom: 0 }}>
+              <CartesianGrid strokeDasharray="3 3" stroke={C.grid} vertical={false} />
+              <XAxis dataKey="m" tick={{ fontSize: 10, fill: C.dim }} />
+              <YAxis tick={{ fontSize: 10, fill: C.dim }} />
+              <Tooltip contentStyle={{ background: C.tooltipBg, border: `1px solid ${C.border}`, borderRadius: 10, color: C.ink }} />
+              <Bar dataKey="target" radius={[4, 4, 0, 0]} fill="rgba(147,168,106,0.3)" name={t("Target", "الهدف")} />
+              <Bar dataKey="actual" radius={[4, 4, 0, 0]} fill={C.moss} name={t("Actual", "الفعلي")} />
+            </BarChart>
+          </ResponsiveContainer>
+          <p className="text-[10px] mt-1" style={{ color: C.dim }}>{t("CO₂ sequestration · monthly kt (demo)", "احتجاز CO₂ · شهري kt (تجريبي)")}</p>
+        </Panel>
+
+        <Panel className="flex flex-col items-center justify-center">
+          <span className="text-[13px] font-semibold mb-1" style={{ color: C.text }}>{t("MRV Readiness", "جاهزية القياس والتحقق")}</span>
+          <Gauge score={mrvAvg} />
+          <span className="text-[10px]" style={{ color: C.dim }}>{t("National average", "المتوسط الوطني")}</span>
+          <div className="mt-3 w-full grid grid-cols-2 gap-2">
+            <div className="rounded-lg p-2 text-center" style={{ background: C.panelLt }}>
+              <div className="text-sm font-bold" style={{ color: C.blueLt }}>{nf(o2 / 1000, 1)} kt</div>
+              <div className="text-[9px]" style={{ color: C.dim }}>{t("O₂ / yr", "O₂/سنة")}</div>
+            </div>
+            <div className="rounded-lg p-2 text-center" style={{ background: C.panelLt }}>
+              <div className="text-sm font-bold" style={{ color: C.moss }}>{SITES.length}</div>
+              <div className="text-[9px]" style={{ color: C.dim }}>{t("Sites", "مواقع")}</div>
+            </div>
+          </div>
+        </Panel>
+      </div>
+
+      {/* charts row */}
+      <div className="grid lg:grid-cols-2 gap-5">
+        <Panel>
+          <SectionTitle icon={BarChart3}>{t("Trees by Governorate", "الأشجار حسب المحافظة")}</SectionTitle>
+          <ResponsiveContainer width="100%" height={220}>
+            <BarChart data={govData} margin={{ top: 4, right: 6, left: -16, bottom: 0 }}>
+              <CartesianGrid strokeDasharray="3 3" stroke={C.grid} vertical={false} />
+              <XAxis dataKey="name" tick={{ fontSize: 9, fill: C.dim }} interval={0} angle={-25} textAnchor="end" height={52} />
+              <YAxis tick={{ fontSize: 10, fill: C.dim }} tickFormatter={(v) => `${v / 1000}k`} />
+              <Tooltip contentStyle={{ background: C.tooltipBg, border: `1px solid ${C.border}`, borderRadius: 10, color: C.ink }} formatter={(v) => nf(v)} />
+              <Bar dataKey="trees" radius={[4, 4, 0, 0]} fill={C.moss} />
+            </BarChart>
+          </ResponsiveContainer>
+        </Panel>
+        <Panel>
+          <SectionTitle icon={Coins} sub={t("Potential @ $30/t VCS — after issuance only", "محتمل بسعر 30$/طن — بعد الإصدار فقط")}>
+            {t("Projected Carbon Revenue", "الإيراد الكربوني المتوقع")}
+          </SectionTitle>
+          <ResponsiveContainer width="100%" height={220}>
+            <AreaChart data={revenue} margin={{ top: 4, right: 6, left: -22, bottom: 0 }}>
+              <defs><linearGradient id="rev" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor={C.gold} stopOpacity={0.4} /><stop offset="100%" stopColor={C.gold} stopOpacity={0} /></linearGradient></defs>
+              <CartesianGrid strokeDasharray="3 3" stroke={C.grid} vertical={false} />
+              <XAxis dataKey="y" tick={{ fontSize: 10, fill: C.dim }} />
+              <YAxis tick={{ fontSize: 10, fill: C.dim }} tickFormatter={(v) => `$${v}M`} />
+              <Tooltip contentStyle={{ background: C.tooltipBg, border: `1px solid ${C.border}`, borderRadius: 10, color: C.ink }} formatter={(v) => `$${v}M`} />
+              <Area type="monotone" dataKey="v" stroke={C.gold} strokeWidth={2.5} fill="url(#rev)" />
+            </AreaChart>
+          </ResponsiveContainer>
+          <p className="text-[10px] mt-1" style={{ color: C.dim }}>{t("Illustrative — depends on methodology, verification, issuance & buyers.", "توضيحي — يعتمد على المنهجية والتحقق والإصدار والمشترين.")}</p>
+        </Panel>
+      </div>
+
+      <div className="rounded-2xl p-4 flex items-start gap-3" style={{ background: "rgba(194,160,82,0.1)", border: `1px solid ${C.gold}44` }}>
+        <AlertTriangle size={16} className="mt-0.5 shrink-0" style={{ color: C.goldLt }} />
+        <p className="text-[12px]" style={{ color: "#8a6d2e" }}>
+          {t("MRV & readiness platform — not an issuance platform. All figures are estimated environmental impact, not verified carbon credits.",
+            "منصة قياس وجاهزية — وليست منصة إصدار. كل الأرقام تقديرات أثر بيئي، وليست أرصدة كربون معتمدة.")}
+        </p>
+      </div>
+    </div>
+  );
+}
+
+// ============================================================================
+// VIEW: Map (interactive Jordan + live satellite preview)
+// ============================================================================
+const BBOX = { minLon: 34.9, maxLon: 39.3, minLat: 29.1, maxLat: 33.4 };
+function project(lon, lat, w, h) {
+  return [((lon - BBOX.minLon) / (BBOX.maxLon - BBOX.minLon)) * w, (1 - (lat - BBOX.minLat) / (BBOX.maxLat - BBOX.minLat)) * h];
+}
+const JORDAN_PATH = "M40,28 L150,18 L300,40 L470,30 L470,120 L430,150 L300,300 L280,360 L250,370 L235,320 L150,250 L120,150 L60,120 Z";
+function Fieldlet({ label, v }) {
+  return (<div><dt className="text-[10px] uppercase tracking-wide" style={{ color: C.dim }}>{label}</dt>
+    <dd className="font-semibold mt-0.5 text-[13px]" style={{ color: C.text }}>{v}</dd></div>);
+}
+const MAP_LAYERS = [["NDVI", "🌿"], ["CO₂", "💨"], ["Risk", "⚠️"], ["Satellite", "🛰"]];
+
+// Simplified Jordan ADM0 outline (lon,lat) — from geoBoundaries (CC-BY), redrawn.
+const JORDAN_BORDER = [[35.55,32.72],[35.76,32.74],[36.02,32.66],[36.41,32.39],[36.83,32.31],[37.5,32.36],[38.2,32.5],[39.04,32.3],[38.99,31.99],[37.66,31.21],[37.0,30.96],[36.74,30.1],[37.47,29.99],[37.66,29.36],[36.96,29.38],[36.07,29.19],[35.55,29.53],[35.0,29.36],[35.06,29.96],[35.3,30.6],[35.46,31.25],[35.55,31.76],[35.57,32.22],[35.55,32.72]];
+
+// ----------------------------------------------------------------------------
+// Slippy map engine — pannable + zoomable real satellite map (no libraries).
+// Holds center {lat,lon} + zoom; computes visible Esri tiles for the viewport;
+// supports drag (mouse/touch), wheel + button zoom, and dynamic marker projection.
+// ----------------------------------------------------------------------------
+const TSIZE = 256;
+function lon2x(lon, z) { return ((lon + 180) / 360) * 2 ** z; }
+function lat2y(lat, z) { return ((1 - Math.asinh(Math.tan((lat * Math.PI) / 180)) / Math.PI) / 2) * 2 ** z; }
+function x2lon(x, z) { return (x / 2 ** z) * 360 - 180; }
+function y2lat(y, z) { const m = Math.PI - (2 * Math.PI * y) / 2 ** z; return (180 / Math.PI) * Math.atan(0.5 * (Math.exp(m) - Math.exp(-m))); }
+
+function SlippyMap({ active, setActive, layer }) {
+  const { t, lang } = useL();
+  const ref = useRef(null);
+  const [size, setSize] = useState({ w: 600, h: 460 });
+  const [view, setView] = useState({ lat: 31.3, lon: 36.6, z: 7.4 }); // whole-Jordan default
+  const [showBorder, setShowBorder] = useState(true);
+  const [tileErrors, setTileErrors] = useState(0);
+  const [tilesTried, setTilesTried] = useState(false);
+  const [popup, setPopup] = useState(null); // selected site shown as on-map card
+  const drag = useRef(null);
+
+  // measure container (guard against 0 height before layout settles)
+  useEffect(() => {
+    const el = ref.current; if (!el) return;
+    const read = () => {
+      const w = el.clientWidth || 600;
+      const h = el.clientHeight || Math.round(w * 0.75); // 4:3 fallback
+      setSize({ w, h });
+    };
+    read();
+    const ro = new ResizeObserver(read);
+    ro.observe(el);
+    // re-read on next frame in case aspect-ratio height resolves late
+    const raf = requestAnimationFrame(read);
+    return () => { ro.disconnect(); cancelAnimationFrame(raf); };
+  }, []);
+
+  const clampZoom = (z) => Math.max(6, Math.min(17, z));
+  const zTiles = Math.round(view.z); // integer zoom for tile fetching
+  const scale = 2 ** (view.z - zTiles); // fractional zoom -> CSS scale
+
+  // world-pixel center at the integer tile zoom
+  const cx = lon2x(view.lon, zTiles) * TSIZE;
+  const cy = lat2y(view.lat, zTiles) * TSIZE;
+  // pixel offset of the viewport's top-left in world space (before fractional scale)
+  const originX = cx - size.w / 2 / scale;
+  const originY = cy - size.h / 2 / scale;
+
+  // visible tile range (+1 margin)
+  const tx0 = Math.floor(originX / TSIZE) - 1;
+  const ty0 = Math.floor(originY / TSIZE) - 1;
+  const tx1 = Math.ceil((originX + size.w / scale) / TSIZE) + 1;
+  const ty1 = Math.ceil((originY + size.h / scale) / TSIZE) + 1;
+  const maxIdx = 2 ** zTiles;
+
+  const tiles = [];
+  for (let ty = ty0; ty <= ty1; ty++) {
+    for (let tx = tx0; tx <= tx1; tx++) {
+      if (ty < 0 || ty >= maxIdx) continue;
+      const wx = ((tx % maxIdx) + maxIdx) % maxIdx; // wrap longitude
+      tiles.push({ key: `${tx}-${ty}`, tx, ty, wx,
+        px: (tx * TSIZE - originX) * scale, py: (ty * TSIZE - originY) * scale });
+    }
+  }
+
+  // project a lat/lon to screen pixels in current view
+  const projectPx = (lat, lon) => ({
+    x: (lon2x(lon, zTiles) * TSIZE - originX) * scale,
+    y: (lat2y(lat, zTiles) * TSIZE - originY) * scale,
+  });
+
+  // ---- interaction ----
+  const onDown = (e) => {
+    const p = e.touches ? e.touches[0] : e;
+    setPopup(null); // dismiss any open card when interacting with the map
+    drag.current = { x: p.clientX, y: p.clientY, lat: view.lat, lon: view.lon, moved: false };
+  };
+  const onMove = (e) => {
+    if (!drag.current) return;
+    const p = e.touches ? e.touches[0] : e;
+    const dx = p.clientX - drag.current.x, dy = p.clientY - drag.current.y;
+    if (Math.abs(dx) + Math.abs(dy) > 3) drag.current.moved = true;
+    // convert pixel delta to world delta at integer zoom
+    const worldDx = dx / scale, worldDy = dy / scale;
+    const newCx = lon2x(drag.current.lon, zTiles) * TSIZE - worldDx;
+    const newCy = lat2y(drag.current.lat, zTiles) * TSIZE - worldDy;
+    setView((v) => ({ ...v, lon: x2lon(newCx / TSIZE, zTiles), lat: y2lat(newCy / TSIZE, zTiles) }));
+  };
+  const onUp = () => { drag.current = null; };
+  const onWheel = (e) => {
+    e.preventDefault();
+    setView((v) => ({ ...v, z: clampZoom(v.z - Math.sign(e.deltaY) * 0.5) }));
+  };
+  const zoomBy = (d) => setView((v) => ({ ...v, z: clampZoom(v.z + d) }));
+  const selectSite = (s) => { setActive(s); setPopup(s); };
+
+  const colColor = (s) => layer === 2 ? (s.confidence_level === "Low" ? "#e0a050" : "#5a9e6f")
+    : layer === 0 ? "#7ec97e" : layer === 1 ? "#6aa8c7" : "#dcc585";
+
+  return (
+    <div ref={ref} className="relative w-full overflow-hidden rounded-xl select-none"
+      style={{ aspectRatio: "4 / 3", minHeight: 300, background: "#0c1a13", cursor: drag.current ? "grabbing" : "grab", touchAction: "none" }}
+      onMouseDown={onDown} onMouseMove={onMove} onMouseUp={onUp} onMouseLeave={onUp}
+      onTouchStart={onDown} onTouchMove={onMove} onTouchEnd={onUp} onWheel={onWheel}>
+      {/* tiles */}
+      {tiles.map((tl) => (
+        <img key={tl.key} src={TILE_SOURCES.satellite.url(zTiles, tl.wx, tl.ty)} alt="" draggable={false}
+          onError={() => setTileErrors((n) => n + 1)} onLoad={() => { if (!tilesTried) setTilesTried(true); }}
+          className="absolute pointer-events-none"
+          style={{ left: 0, top: 0, width: TSIZE * scale + 1, height: TSIZE * scale + 1, transform: `translate(${tl.px}px,${tl.py}px)`, maxWidth: "none" }} />
+      ))}
+
+      {/* blocked-host notice */}
+      {tileErrors > 4 && !tilesTried && (
+        <div className="absolute inset-0 grid place-items-center p-6 text-center pointer-events-none">
+          <div className="rounded-xl px-4 py-3 max-w-xs" style={{ background: "rgba(7,22,15,0.82)", color: "#fff" }}>
+            <Satellite size={22} className="mx-auto mb-2" style={{ color: "#dcc585" }} />
+            <p className="text-[12px] leading-relaxed">{t("Satellite tiles couldn't load here. They stream from Esri and need network access in the preview / browser.", "تعذّر تحميل بلاطات الأقمار هنا. تُجلب من Esri وتحتاج اتصال شبكة في المعاينة / المتصفح.")}</p>
+          </div>
+        </div>
+      )}
+
+      {/* layer tints */}
+      {layer === 0 && <div className="absolute inset-0 pointer-events-none mix-blend-soft-light" style={{ background: "radial-gradient(circle at 40% 40%, rgba(60,160,70,0.45), transparent 65%)" }} />}
+      {layer === 2 && <div className="absolute inset-0 pointer-events-none mix-blend-overlay" style={{ background: "linear-gradient(135deg, rgba(224,160,80,0.28), transparent 60%)" }} />}
+      <div className="absolute inset-0 pointer-events-none" style={{ boxShadow: "inset 0 0 70px rgba(0,0,0,0.5)" }} />
+
+      {/* Jordan national border overlay (projected, pans/zooms with imagery) */}
+      {showBorder && (
+      <svg className="absolute inset-0 w-full h-full pointer-events-none z-[5]" style={{ overflow: "visible" }}>
+        <polygon
+          points={JORDAN_BORDER.map(([lo, la]) => { const p = projectPx(la, lo); return `${p.x},${p.y}`; }).join(" ")}
+          fill="rgba(220,197,133,0.06)" stroke="#f0dca0" strokeWidth="2"
+          strokeLinejoin="round" strokeOpacity="0.95" style={{ filter: "drop-shadow(0 1px 2px rgba(0,0,0,0.6))" }} />
+        <polygon
+          points={JORDAN_BORDER.map(([lo, la]) => { const p = projectPx(la, lo); return `${p.x},${p.y}`; }).join(" ")}
+          fill="none" stroke="#0a1f17" strokeWidth="0.6" strokeDasharray="5 4" strokeOpacity="0.5" />
+      </svg>
+      )}
+
+      {/* markers */}
+      {SITES.map((s) => {
+        const { x, y } = projectPx(s.latitude, s.longitude);
+        if (x < -40 || y < -40 || x > size.w + 40 || y > size.h + 40) return null;
+        const on = active.site_id === s.site_id;
+        const col = colColor(s);
+        const press = (e) => { e.stopPropagation(); if (e.cancelable) e.preventDefault(); selectSite(s); };
+        return (
+          <button key={s.site_id}
+            onPointerDown={press}
+            className="absolute -translate-x-1/2 -translate-y-1/2 group z-10 cursor-pointer"
+            style={{ left: x, top: y, touchAction: "none" }} aria-label={lang === "ar" ? s.site_name_ar : s.site_name_en}>
+            {on && <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full pointer-events-none"
+              style={{ width: 30, height: 30, background: col, opacity: 0.3, animation: "ping2 2.2s ease-out infinite" }} />}
+            <span className="block rounded-full transition-transform group-hover:scale-125 pointer-events-none"
+              style={{ width: on ? 18 : 13, height: on ? 18 : 13, background: col, boxShadow: "0 2px 6px rgba(0,0,0,0.7)", outline: "2px solid rgba(255,255,255,0.9)" }} />
+          </button>
+        );
+      })}
+
+      {/* on-map info popup for the clicked site */}
+      {popup && (() => {
+        const { x, y } = projectPx(popup.latitude, popup.longitude);
+        if (x < -200 || y < -200 || x > size.w + 200 || y > size.h + 200) return null;
+        const live = liveTrees(popup.planted_trees, popup.survival_rate);
+        // keep card on-screen: flip horizontally near right edge
+        const flipX = x > size.w - 180;
+        return (
+          <div className="absolute z-30" style={{ left: x, top: y, transform: `translate(${flipX ? "-100%" : "0"}, calc(-100% - 14px))`, pointerEvents: "auto" }}
+            onPointerDown={(e) => e.stopPropagation()}>
+            <div className="rounded-xl shadow-2xl overflow-hidden" style={{ width: 230, background: "#ffffff", border: `1px solid ${C.border}` }}>
+              <div className="px-3 py-2 flex items-start justify-between gap-2" style={{ background: `linear-gradient(135deg, ${C.forest}, ${C.canopy})` }}>
+                <div>
+                  <div className="text-[13px] font-bold text-white leading-tight">{lang === "ar" ? popup.site_name_ar : popup.site_name_en}</div>
+                  <div className="text-[10px]" style={{ color: "#cfe2d6" }}>{lang === "ar" ? popup.governorate_ar : popup.governorate_en}</div>
+                </div>
+                <button onPointerDown={(e) => { e.stopPropagation(); setPopup(null); }} className="text-white/80 hover:text-white"><X size={15} /></button>
+              </div>
+              <div className="rounded-b-xl overflow-hidden" style={{ aspectRatio: "16/9" }}>
+                <SatelliteMosaic site={popup} mode="after" zoom={14} showNdvi={layer === 0} />
+              </div>
+              <div className="p-3 grid grid-cols-2 gap-x-3 gap-y-2 text-[11px]">
+                <div><div style={{ color: C.dim }}>{t("Planted", "مزروع")}</div><div className="font-bold" style={{ color: C.ink }}>{nf(popup.planted_trees)}</div></div>
+                <div><div style={{ color: C.dim }}>{t("Live", "حية")}</div><div className="font-bold" style={{ color: C.ink }}>{nf(live)}</div></div>
+                <div><div style={{ color: C.dim }}>{t("Survival", "البقاء")}</div><div className="font-bold" style={{ color: C.ink }}>{(popup.survival_rate * 100).toFixed(0)}%</div></div>
+                <div><div style={{ color: C.dim }}>{t("CO₂ t/yr", "CO₂ ط/سنة")}</div><div className="font-bold" style={{ color: C.canopy }}>{nf(live * popup.co2_factor / 1000)}</div></div>
+                <div className="col-span-2 flex items-center justify-between pt-1 mt-1" style={{ borderTop: `1px solid ${C.border}` }}>
+                  <ConfBadge level={popup.confidence_level} />
+                  <span className="text-[10px]" style={{ color: C.dim }}>MRV {popup.mrv_readiness_score}/100</span>
+                </div>
+              </div>
+            </div>
+            {/* little pointer triangle */}
+            <div className="absolute" style={{ left: flipX ? "auto" : 14, right: flipX ? 14 : "auto", bottom: -7, width: 0, height: 0,
+              borderLeft: "7px solid transparent", borderRight: "7px solid transparent", borderTop: "8px solid #ffffff" }} />
+          </div>
+        );
+      })()}
+
+      {/* zoom controls */}
+      <div className="absolute top-2 end-2 flex flex-col gap-1 z-20">
+        {[["+", 1], ["−", -1]].map(([sym, d]) => (
+          <button key={sym} onClick={(e) => { e.stopPropagation(); zoomBy(d); }}
+            onMouseDown={(e) => e.stopPropagation()}
+            className="grid place-items-center h-8 w-8 rounded-lg text-lg font-bold"
+            style={{ background: "rgba(7,22,15,0.85)", color: "#fff", border: `1px solid ${C.border}` }}>{sym}</button>
+        ))}
+        <button onClick={(e) => { e.stopPropagation(); setShowBorder((b) => !b); }} onMouseDown={(e) => e.stopPropagation()}
+          className="grid place-items-center h-8 w-8 rounded-lg" title={t("Toggle border", "إظهار/إخفاء الحدود")}
+          style={{ background: showBorder ? C.olive : "rgba(7,22,15,0.85)", color: "#fff", border: `1px solid ${C.border}` }}>
+          <Globe2 size={15} />
+        </button>
+      </div>
+      {/* reset / fit-Jordan */}
+      <button onClick={(e) => { e.stopPropagation(); setView({ lat: 31.3, lon: 36.6, z: 7.4 }); }}
+        onMouseDown={(e) => e.stopPropagation()}
+        className="absolute bottom-2 start-2 z-20 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-semibold"
+        style={{ background: "rgba(7,22,15,0.85)", color: "#fff", border: `1px solid ${C.border}` }}>
+        <MapIcon size={11} /> {t("Fit Jordan", "كامل الأردن")}
+      </button>
+
+      {/* badges */}
+      <div className="absolute top-2 start-2 text-[9px] px-2 py-0.5 rounded z-20" style={{ background: "rgba(7,22,15,0.7)", color: "#cfe2ec" }}>
+        {lang === "ar" ? "صور حية · Esri" : "Live · Esri"} · z{view.z.toFixed(1)}
+      </div>
+      <div className="absolute bottom-1 end-2 text-[8px] z-20" style={{ color: "rgba(255,255,255,0.75)", textShadow: "0 1px 2px rgba(0,0,0,0.9)" }}>© Esri, Maxar</div>
+    </div>
+  );
+}
+
+function MapView({ onOpen }) {
+  const { t, lang } = useL();
+  const [active, setActive] = useState(SITES[0]);
+  const [layer, setLayer] = useState(3);
+  return (
+    <div className="grid lg:grid-cols-5 gap-5">
+      <Panel className="lg:col-span-3">
+        <div className="flex items-center justify-between mb-3 flex-wrap gap-2">
+          <SectionTitle icon={MapIcon} sub={t("Demo coordinates — not official", "إحداثيات تجريبية — غير رسمية")}>
+            {t("Afforestation Sites · Jordan", "مواقع التحريج · الأردن")}
+          </SectionTitle>
+          <div className="flex gap-1">
+            {MAP_LAYERS.map(([l, e], i) => (
+              <button key={i} onClick={() => setLayer(i)} className="px-2.5 py-1 rounded-lg text-[11px] font-semibold transition"
+                style={layer === i ? { background: C.canopy, color: "#fff" } : { background: C.panelLt, color: C.dim }}>{e} {l}</button>
+            ))}
+          </div>
+        </div>
+        <SlippyMap active={active} setActive={setActive} layer={layer} />
+        <div className="mt-2 text-center text-[10px]" style={{ color: C.dim }}>
+          {t("Drag to pan · scroll/buttons to zoom · tap a marker", "اسحب للتحريك · مرّر/أزرار للتكبير · اضغط نقطة")} · {MAP_LAYERS[layer][1]} {MAP_LAYERS[layer][0]}
+        </div>
+      </Panel>
+
+      <Panel className="lg:col-span-2 flex flex-col">
+        <div className="flex items-start justify-between gap-2">
+          <div>
+            <h3 className="text-base font-bold" style={{ color: C.text, fontFamily: "Georgia, serif" }}>{lang === "ar" ? active.site_name_ar : active.site_name_en}</h3>
+            <p className="text-[11px] mt-0.5" style={{ color: C.oliveLt }}>{lang === "ar" ? active.governorate_ar : active.governorate_en}</p>
+          </div>
+          <ConfBadge level={active.confidence_level} />
+        </div>
+        <div className="mt-3 rounded-xl overflow-hidden" style={{ aspectRatio: "16/10" }}>
+          <SatelliteMosaic site={active} mode="after" zoom={14} showNdvi={layer === 0} />
+        </div>
+        <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3">
+          <Fieldlet label={t("Planted", "مزروع")} v={nf(active.planted_trees)} />
+          <Fieldlet label={t("Area (dunums)", "مساحة (دونم)")} v={nf(active.area_dunums)} />
+          <Fieldlet label={t("Water", "المياه")} v={lang === "ar" ? active.water_source_ar : active.water_source_en} />
+          <Fieldlet label={t("Status", "الحالة")} v={lang === "ar" ? active.project_status_ar : active.project_status_en} />
+          <Fieldlet label={t("CO₂ t/yr", "CO₂ ط/سنة")} v={nf(liveTrees(active.planted_trees, active.survival_rate) * active.co2_factor / 1000)} />
+          <Fieldlet label="MRV" v={`${active.mrv_readiness_score}/100`} />
+        </dl>
+        <button onClick={() => onOpen(active)} className="mt-4 inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white"
+          style={{ background: `linear-gradient(135deg, ${C.forest}, ${C.canopy})` }}>
+          {t("Open data room", "فتح غرفة البيانات")} <ChevronRight size={15} />
+        </button>
+      </Panel>
+    </div>
+  );
+}
+
+// ============================================================================
+// VIEW: Satellite
+// ============================================================================
+const SAT_LAYERS = [["Satellite imagery", "صور الأقمار", Satellite], ["NDVI", "مؤشر NDVI", Activity],
+  ["Before planting", "قبل الزراعة", CloudSun], ["After planting", "بعد الزراعة", Leaf],
+  ["Site boundary", "حدود الموقع", Layers], ["Tree GPS points", "نقاط GPS", Radio],
+  ["Risk (drought/fire)", "المخاطر", AlertTriangle], ["Carbon readiness", "جاهزية الكربون", ShieldCheck]];
+
+function SatelliteView() {
+  const { t, lang } = useL();
+  const [site, setSite] = useState(SITES[0]);
+  const [zoom, setZoom] = useState(14);
+  const [ndviOn, setNdviOn] = useState(false);
+  const [layers, setLayers] = useState(() => Object.fromEntries(SAT_LAYERS.map((l, i) => [l[0], i < 5])));
+  const [fieldVal, setFieldVal] = useState(true);
+  const [drone, setDrone] = useState(false);
+  const change = calculateNDVIChange(site.ndvi_before, site.ndvi_after);
+  const conf = calculateSatelliteConfidence("Sentinel-2", fieldVal, drone, false);
+  const series = NDVI_SERIES[site.site_id].map((p) => ({ ...p, planted: p.t.startsWith(String(site.planting_year)) ? p.v : null }));
+
+  return (
+    <div className="space-y-5">
+      <div className="flex flex-wrap gap-2">
+        {SITES.map((s) => (
+          <button key={s.site_id} onClick={() => setSite(s)} className="px-3 py-1.5 rounded-lg text-[12px] font-semibold transition"
+            style={site.site_id === s.site_id ? { background: C.canopy, color: "#fff" } : { background: C.panelLt, color: C.dim, border: `1px solid ${C.border}` }}>
+            {lang === "ar" ? s.site_name_ar : s.site_name_en}
+          </button>
+        ))}
+      </div>
+
+      <div className="grid lg:grid-cols-3 gap-5">
+        <Panel className="lg:col-span-2">
+          <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
+            <SectionTitle icon={GitCompareArrows}>{t("Before / After Comparison", "مقارنة قبل / بعد")}</SectionTitle>
+            <span className="inline-flex items-center gap-1.5 text-[11px] px-2.5 py-1 rounded-md font-semibold" style={{ background: "rgba(90,158,111,0.16)", color: C.moss }}>
+              <span className="h-1.5 w-1.5 rounded-full" style={{ background: "#5a9e6f", animation: "livedot 1.8s infinite" }} />
+              {t("Live · Esri", "حية · Esri")}
+            </span>
+          </div>
+          <div className="grid grid-cols-2 gap-4">
+            <div><SatelliteMosaic site={site} mode="before" zoom={zoom} showNdvi={ndviOn} />
+              <div className="mt-1.5 text-center text-[10.5px]" style={{ color: C.dim }}>{t("Before", "قبل")} · {site.baseline_image_date} · NDVI {site.ndvi_before.toFixed(2)}</div></div>
+            <div><SatelliteMosaic site={site} mode="after" zoom={zoom} showNdvi={ndviOn} />
+              <div className="mt-1.5 text-center text-[10.5px]" style={{ color: C.dim }}>{t("After", "بعد")} · {site.monitoring_image_date} · NDVI {site.ndvi_after.toFixed(2)}</div></div>
+          </div>
+          <p className="mt-2.5 text-[10px] leading-relaxed" style={{ color: C.dim }}>
+            {t("Live Esri imagery by coordinates. \"Before\" frame tinted for illustration; true dated baselines come from Sentinel-2 / Landsat on integration.",
+              "صور Esri حية حسب الإحداثيات. إطار \"قبل\" مُلوّن للتوضيح؛ خطوط الأساس المؤرخة الحقيقية من Sentinel-2 / Landsat عند التكامل.")}
+          </p>
+          <div className="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-3">
+            {[[t("NDVI before", "NDVI قبل"), site.ndvi_before.toFixed(2), C.text], [t("NDVI after", "NDVI بعد"), site.ndvi_after.toFixed(2), C.moss],
+              [t("Change", "التغير"), `+${change.toFixed(0)}%`, C.moss], [t("Confidence", "الثقة"), lang === "ar" ? (confAr[conf] || conf) : conf, C.blueLt]].map(([l, v, c], i) => (
+              <div key={i} className="rounded-lg p-2.5" style={{ background: C.panelLt }}>
+                <div className="text-[10px]" style={{ color: C.dim }}>{l}</div><div className="text-sm font-bold mt-0.5" style={{ color: c }}>{v}</div>
+              </div>
+            ))}
+          </div>
+          <div className="mt-4 flex flex-wrap items-center gap-4">
+            <div className="flex-1 min-w-[160px]">
+              <label className="flex justify-between text-[11px] mb-1" style={{ color: C.dim }}><span>{t("Zoom", "تقريب")}</span><span style={{ color: C.oliveLt }}>z{zoom}</span></label>
+              <input type="range" min={11} max={17} value={zoom} onChange={(e) => setZoom(+e.target.value)} className="w-full accent-emerald-500" />
+            </div>
+            <label className="flex items-center gap-2 text-[12px] font-medium cursor-pointer" style={{ color: C.text }}>
+              <input type="checkbox" checked={ndviOn} onChange={() => setNdviOn(!ndviOn)} className="accent-emerald-500" />{t("NDVI overlay", "طبقة NDVI")}
+            </label>
+          </div>
+        </Panel>
+
+        <Panel>
+          <SectionTitle icon={Layers}>{t("Map Layers", "طبقات الخريطة")}</SectionTitle>
+          <div className="space-y-1">
+            {SAT_LAYERS.map(([en, ar, Icon]) => (
+              <label key={en} className="flex items-center gap-2.5 rounded-lg px-2 py-1.5 cursor-pointer hover:bg-white/5">
+                <input type="checkbox" checked={!!layers[en]} onChange={() => setLayers({ ...layers, [en]: !layers[en] })} className="accent-emerald-500" />
+                <Icon size={14} style={{ color: C.oliveLt }} /><span className="text-[12px]" style={{ color: C.text }}>{lang === "ar" ? ar : en}</span>
+              </label>
+            ))}
+          </div>
+          <div className="mt-4 pt-4 border-t" style={{ borderColor: C.border }}>
+            <p className="text-[11px] mb-2" style={{ color: C.dim }}>{t("Confidence inputs", "مدخلات الثقة")}</p>
+            <label className="flex items-center gap-2 text-[12px] mb-1.5" style={{ color: C.text }}><input type="checkbox" checked={fieldVal} onChange={() => setFieldVal(!fieldVal)} className="accent-emerald-500" />{t("Field GPS validation", "تحقق GPS ميداني")}</label>
+            <label className="flex items-center gap-2 text-[12px]" style={{ color: C.text }}><input type="checkbox" checked={drone} onChange={() => setDrone(!drone)} className="accent-emerald-500" />{t("Drone imagery", "تصوير بطائرة")}</label>
+          </div>
+        </Panel>
+      </div>
+
+      <Panel>
+        <SectionTitle icon={Activity}>{t("NDVI Time Series", "السلسلة الزمنية لـ NDVI")} · {lang === "ar" ? site.site_name_ar : site.site_name_en}</SectionTitle>
+        <ResponsiveContainer width="100%" height={220}>
+          <AreaChart data={series} margin={{ top: 4, right: 10, left: -20, bottom: 0 }}>
+            <defs><linearGradient id="ndvi2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor={C.moss} stopOpacity={0.35} /><stop offset="100%" stopColor={C.moss} stopOpacity={0} /></linearGradient></defs>
+            <CartesianGrid strokeDasharray="3 3" stroke={C.grid} vertical={false} />
+            <XAxis dataKey="t" tick={{ fontSize: 9, fill: C.dim }} /><YAxis tick={{ fontSize: 10, fill: C.dim }} domain={[0, 0.6]} />
+            <Tooltip contentStyle={{ background: C.tooltipBg, border: `1px solid ${C.border}`, borderRadius: 10, color: C.ink }} />
+            <ReferenceLine x={series.find((p) => p.planted)?.t} stroke={C.gold} strokeDasharray="4 4" label={{ value: t("Planted", "زراعة"), fontSize: 10, fill: C.gold, position: "top" }} />
+            <Area type="monotone" dataKey="v" stroke={C.moss} strokeWidth={2.5} fill="url(#ndvi2)" name="NDVI" />
+          </AreaChart>
+        </ResponsiveContainer>
+      </Panel>
+
+      <div className="rounded-2xl p-4 flex items-start gap-3" style={{ background: "rgba(63,134,173,0.12)", border: `1px solid ${C.blue}55` }}>
+        <Satellite size={17} className="mt-0.5 shrink-0" style={{ color: C.blueLt }} />
+        <p className="text-[12px] leading-relaxed" style={{ color: "#1e4a63" }}>
+          {t("Satellite imagery supports monitoring, change detection, and MRV evidence — it does not automatically produce verified credits. Individual tree counting may need high-res imagery, drones, or field GPS.",
+            "تدعم صور الأقمار المراقبة ورصد التغيّر وأدلة القياس والتحقق — لكنها لا تنتج أرصدة معتمدة تلقائياً. وقد يحتاج عدّ الأشجار الفردية صوراً عالية الدقة أو طائرات مسيّرة أو GPS ميداني.")}
+        </p>
+      </div>
+
+      <div className="grid sm:grid-cols-2 gap-4">
+        <Panel pad="p-5"><div className="flex items-center gap-2 mb-1"><span className="h-1.5 w-1.5 rounded-full" style={{ background: "#5a9e6f" }} />
+          <h4 className="text-sm font-bold" style={{ color: C.text }}>{t("Mode 1 — Live now", "الوضع 1 — يعمل الآن")}</h4></div>
+          <p className="text-[12px] leading-relaxed" style={{ color: C.dim }}>{t("Real Esri World Imagery streams per coordinates, no API key.", "صور Esri حقيقية حسب الإحداثيات، بدون مفتاح API.")}</p></Panel>
+        <Panel pad="p-5"><div className="flex items-center gap-2 mb-1"><Satellite size={14} style={{ color: C.blueLt }} />
+          <h4 className="text-sm font-bold" style={{ color: C.text }}>{t("Mode 2 — Integration ready", "الوضع 2 — جاهز للتكامل")}</h4></div>
+          <p className="text-[12px] leading-relaxed" style={{ color: C.dim }}>{t("Swaps to Sentinel Hub, Mapbox, Earth Engine or ArcGIS; accepts KML / GeoJSON / shapefile.", "يتبدّل إلى Sentinel Hub أو Mapbox أو Earth Engine أو ArcGIS؛ ويقبل KML / GeoJSON / Shapefile.")}</p></Panel>
+      </div>
+    </div>
+  );
+}
+
+// ============================================================================
+// VIEW: Carbon (calculator + formula + methodology)
+// ============================================================================
+function ResultRow({ label, value, unit, method, assumption, confidence, warn }) {
+  const { t } = useL();
+  return (
+    <div className="rounded-xl p-3.5" style={{ background: C.panelLt, border: `1px solid ${C.border}` }}>
+      <div className="flex items-baseline justify-between gap-3 flex-wrap">
+        <span className="text-[13px] font-medium" style={{ color: C.text }}>{label}</span>
+        <span className="text-lg font-bold tabular-nums" style={{ color: C.moss }}>{value} <span className="text-xs font-normal" style={{ color: C.dim }}>{unit}</span></span>
+      </div>
+      <div className="mt-2 grid gap-0.5 text-[10.5px]" style={{ color: C.dim }}>
+        <div><b style={{ color: C.oliveLt }}>{t("Method", "الطريقة")}:</b> {method}</div>
+        <div><b style={{ color: C.oliveLt }}>{t("Assumptions", "الافتراضات")}:</b> {assumption}</div>
+        <div className="flex items-center gap-2"><b style={{ color: C.oliveLt }}>{t("Confidence", "الثقة")}:</b> <ConfBadge level={confidence} /></div>
+        {warn && <div className="flex items-start gap-1 mt-0.5" style={{ color: C.blueLt }}><AlertTriangle size={11} className="mt-0.5 shrink-0" /><span>{warn}</span></div>}
+      </div>
+    </div>
+  );
+}
+
+function CarbonView() {
+  const { t, lang } = useL();
+  const [f, setF] = useState({ planted: 100000, survival: 0.8, dunums: 2000, crown: 3.5, factor: 11.52, native: 70, distance: 5, method: 1 });
+  const set = (k) => (e) => setF({ ...f, [k]: +e.target.value });
+  const live = liveTrees(f.planted, f.survival);
+  const co2kg = annualCo2Kg(live, f.factor);
+  const o2kg = annualO2Kg(co2kg);
+  const crown = crownAreaM2(f.crown);
+  const cover = canopyCoverPct(crown, live, f.dunums);
+  const density = treeDensity(live, f.dunums);
+  const benefit = Math.round(f.native * 0.4 + f.survival * 100 * 0.4 + Math.max(0, 30 - f.distance) * 0.2);
+  const conf = ["Low", "Low", "Medium", "High", "Very High"][f.method];
+  const inputs = [["planted", t("Planted trees", "الأشجار المزروعة")], ["dunums", t("Area (dunums)", "المساحة (دونم)")],
+    ["crown", t("Crown width (m)", "عرض التاج (م)")], ["factor", t("CO₂ factor (kg/tree/yr)", "معامل CO₂")],
+    ["native", t("Native species %", "أنواع محلية %")], ["distance", t("Distance to people (km)", "المسافة للسكان (كم)")]];
+
+  return (
+    <div className="space-y-5">
+      {/* formula + calculator */}
+      <div className="grid lg:grid-cols-2 gap-5">
+        <Panel>
+          <SectionTitle icon={CalcIcon} sub={t("IPCC-aligned · proxy to calibrated", "متوافق مع IPCC · من التقريب للمعايرة")}>
+            {t("Carbon Calculator", "حاسبة الكربون")}
+          </SectionTitle>
+          <div className="rounded-xl p-4 mb-4 font-mono text-[11px] leading-relaxed" style={{ background: C.codeBg, border: `1px solid ${C.borderLt}`, color: "#9fce9f" }}>
+            <div style={{ color: C.dim }}>// {t("annual CO₂", "CO₂ السنوي")}</div>
+            CO₂ = {t("Live trees", "الأشجار الحية")} × {t("factor", "المعامل")} (kg/tree/yr)<br />
+            <div style={{ color: C.dim }} className="mt-1">// O₂ = CO₂ × 0.727 · {t("canopy", "التاج")} = π(r)² × N</div>
+          </div>
+          <div className="mb-4">
+            <label className="flex justify-between text-[11px] mb-1" style={{ color: C.dim }}><span>{t("Survival rate", "نسبة البقاء")}</span><span style={{ color: C.oliveLt }}>{(f.survival * 100).toFixed(0)}%</span></label>
+            <input type="range" min="0" max="1" step="0.01" value={f.survival} onChange={set("survival")} className="w-full accent-emerald-500" />
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            {inputs.map(([k, label]) => (
+              <div key={k}><label className="block text-[11px] mb-1" style={{ color: C.dim }}>{label}</label>
+                <input type="number" value={f[k]} onChange={set(k)} className="w-full rounded-lg px-3 py-2 text-sm tabular-nums"
+                  style={{ background: C.inputBg, border: `1px solid ${C.border}`, color: C.ink }} /></div>
+            ))}
+            <div><label className="block text-[11px] mb-1" style={{ color: C.dim }}>{t("Method level", "مستوى الطريقة")}</label>
+              <select value={f.method} onChange={set("method")} className="w-full rounded-lg px-3 py-2 text-sm" style={{ background: C.inputBg, border: `1px solid ${C.border}`, color: C.ink }}>
+                {[1, 2, 3, 4].map((n) => <option key={n} value={n}>{t("Level", "المستوى")} {n}</option>)}</select></div>
+          </div>
+        </Panel>
+
+        <div className="space-y-3">
+          <ResultRow label={t("Live trees", "الأشجار الحية")} value={nf(live)} unit={t("trees", "شجرة")} method={`L${f.method}`} assumption={t("Planted × survival", "المزروع × البقاء")} confidence={conf} />
+          <div className="grid sm:grid-cols-2 gap-3">
+            <ResultRow label={t("Annual CO₂", "CO₂ سنوي")} value={nf(co2kg / 1000, 1)} unit={t("t", "طن")} method={t("Live × factor", "الحية × المعامل")} assumption={`${f.factor} kg/tree/yr`} confidence={conf} warn={t("Estimate, not credits", "تقدير، ليست أرصدة")} />
+            <ResultRow label={t("Annual O₂", "O₂ سنوي")} value={nf(o2kg / 1000, 1)} unit={t("t", "طن")} method="CO₂ × 0.727" assumption={t("Stoichiometric", "كيميائي")} confidence={conf} />
+            <ResultRow label={t("Tree density", "كثافة")} value={nf(density, 1)} unit={t("/dunum", "/دونم")} method={t("Live ÷ area", "الحية ÷ المساحة")} assumption="—" confidence={conf} />
+            <ResultRow label={t("Canopy cover", "الغطاء")} value={nf(cover, 1)} unit="%" method={t("Canopy ÷ area", "التاج ÷ المساحة")} assumption={`${nf(crown, 1)} m²`} confidence={conf} />
+          </div>
+          <ResultRow label={t("Benefit index", "مؤشر المنفعة")} value={benefit} unit="/100" method={t("Weighted composite", "مركّب موزون")} assumption={t("native, survival, proximity", "محلية، بقاء، قرب")} confidence={conf} />
+        </div>
+      </div>
+
+      <div className="rounded-2xl p-4 flex items-start gap-3" style={{ background: "rgba(194,160,82,0.1)", border: `1px solid ${C.gold}44` }}>
+        <AlertTriangle size={16} className="mt-0.5 shrink-0" style={{ color: C.goldLt }} />
+        <p className="text-[12px]" style={{ color: "#8a6d2e" }}>{t("Estimated environmental impact only. Not verified carbon credits for sale.", "تقدير أثر بيئي فقط. وليست أرصدة كربون معتمدة للبيع.")}</p>
+      </div>
+
+      {/* methodology levels */}
+      <SectionTitle icon={Library} sub={t("From proxy estimate to Jordan-calibrated factors", "من التقدير التقريبي إلى المعاملات الأردنية المعايرة")}>
+        {t("Calculation Methodology · 4 Levels", "منهجية الحساب · 4 مستويات")}
+      </SectionTitle>
+      <div className="grid md:grid-cols-2 gap-4">
+        {METHOD_LEVELS.map((m) => (
+          <Panel key={m.n} className="relative overflow-hidden">
+            <div className="absolute top-0 end-3 text-[80px] font-bold leading-none opacity-[0.06]" style={{ color: C.forest, fontFamily: "Georgia, serif" }}>{m.n}</div>
+            <div className="flex items-center gap-3 mb-3 relative">
+              <div className="grid place-items-center h-9 w-9 rounded-xl text-white text-sm font-bold" style={{ background: `linear-gradient(140deg, ${C.forest}, ${C.canopy})` }}>L{m.n}</div>
+              <h3 className="text-[14px] font-bold" style={{ color: C.text }}>{lang === "ar" ? m.title_ar : m.title_en}</h3>
+            </div>
+            <dl className="space-y-2 relative text-[12px]">
+              <div><dt className="text-[10px] uppercase tracking-wide" style={{ color: C.oliveLt }}>{t("Data", "البيانات")}</dt><dd style={{ color: C.text }}>{lang === "ar" ? m.data_ar : m.data_en}</dd></div>
+              <div><dt className="text-[10px] uppercase tracking-wide" style={{ color: C.oliveLt }}>{t("Output", "المخرجات")}</dt><dd style={{ color: C.text }}>{lang === "ar" ? m.out_ar : m.out_en}</dd></div>
+              <div className="flex items-center gap-2 pt-1"><span className="text-[11px]" style={{ color: C.dim }}>{t("Confidence", "الثقة")}:</span><ConfBadge level={m.conf} /></div>
+            </dl>
+          </Panel>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ============================================================================
+// VIEW: Sites & Species
+// ============================================================================
+const SPECIES = [
+  ["Aleppo Pine", "صنوبر حلبي", "Pinus halepensis", "Ajloun · Jerash · Zarqa", "عجلون · جرش · الزرقاء", "Backbone of Jordan's highland reforestation. Drought-hardy conifer, strong carbon sink.", "العمود الفقري لتحريج المرتفعات. صنوبر مقاوم للجفاف وخازن كربون قوي."],
+  ["Wild Olive", "زيتون بري", "Olea europaea", "Ajloun · Karak · Ma'an", "عجلون · الكرك · معان", "Native, long-lived, low water demand. Cultural and ecological keystone.", "محلي، معمّر، قليل الاحتياج للماء. ركيزة ثقافية وبيئية."],
+  ["Carob", "خروب", "Ceratonia siliqua", "Ajloun · Karak", "عجلون · الكرك", "Nitrogen-friendly, edible pods, excellent for degraded slopes.", "صديق للتربة، قرون صالحة للأكل، ممتاز للمنحدرات المتدهورة."],
+  ["Atlantic Pistachio", "بطم أطلسي", "Pistacia atlantica", "Karak highlands", "مرتفعات الكرك", "Deep-rooted drought survivor, ideal for arid restoration.", "جذور عميقة ومقاوم للجفاف، مثالي للترميم الجاف."],
+  ["Date Palm", "نخيل", "Phoenix dactylifera", "Petra · Jordan Valley", "البتراء · الأغوار", "Irrigated landscape & oasis planting, heritage value.", "زراعة مرويّة في الواحات والمناظر، قيمة تراثية."],
+  ["Acacia", "أكاسيا", "Acacia spp.", "Qatraneh · badia", "القطرانة · البادية", "Pioneer for the arid badia, fixes nitrogen, fast establishment.", "رائد البادية الجافة، يثبّت النيتروجين وسريع التأسيس."],
+];
+
+function SitesView() {
+  const { t, lang } = useL();
+  return (
+    <div className="space-y-5">
+      <Panel>
+        <SectionTitle icon={Database} sub={t("Demo carbon accounting across registered sites", "محاسبة كربون تجريبية للمواقع المسجّلة")}>
+          {t("Site Carbon Accounting", "محاسبة الكربون للمواقع")}
+        </SectionTitle>
+        <div className="overflow-x-auto">
+          <table className="w-full text-[12px]" style={{ color: C.text }}>
+            <thead><tr style={{ color: C.dim }} className="text-start">
+              {[t("Site", "الموقع"), t("Gov.", "المحافظة"), t("Live", "حية"), t("CO₂ t/yr", "CO₂ ط/سنة"), t("MRV", "MRV"), t("Readiness", "الجاهزية")].map((h, i) => (
+                <th key={i} className="text-start font-semibold pb-2 pe-3" style={{ borderBottom: `1px solid ${C.border}` }}>{h}</th>))}
+            </tr></thead>
+            <tbody>
+              {SITES.map((s) => {
+                const live = liveTrees(s.planted_trees, s.survival_rate);
+                return (
+                  <tr key={s.site_id} style={{ borderBottom: `1px solid ${C.border}55` }}>
+                    <td className="py-2.5 pe-3 font-semibold">{lang === "ar" ? s.site_name_ar : s.site_name_en}</td>
+                    <td className="py-2.5 pe-3" style={{ color: C.dim }}>{lang === "ar" ? s.governorate_ar : s.governorate_en}</td>
+                    <td className="py-2.5 pe-3 tabular-nums">{compact(live)}</td>
+                    <td className="py-2.5 pe-3 tabular-nums" style={{ color: C.moss }}>{nf(live * s.co2_factor / 1000)}</td>
+                    <td className="py-2.5 pe-3 tabular-nums">{s.mrv_readiness_score}</td>
+                    <td className="py-2.5 pe-3"><ConfBadge level={s.confidence_level} /></td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </Panel>
+
+      <SectionTitle icon={TreePine} sub={t("Jordan-native & key afforestation species", "أنواع محلية ورئيسية للتحريج في الأردن")}>
+        {t("Species Database", "قاعدة بيانات الأنواع")}
+      </SectionTitle>
+      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        {SPECIES.map(([en, ar, sci, regEn, regAr, dEn, dAr], i) => (
+          <Panel key={i}>
+            <div className="flex items-start justify-between gap-2 mb-2">
+              <div>
+                <h3 className="text-[14px] font-bold" style={{ color: C.text }}>{lang === "ar" ? ar : en}</h3>
+                <p className="text-[10.5px] italic" style={{ color: C.oliveLt }}>{sci}</p>
+              </div>
+              <TreePine size={18} style={{ color: C.olive }} />
+            </div>
+            <div className="flex flex-wrap gap-1.5 mb-2">
+              {(lang === "ar" ? regAr : regEn).split(" · ").map((r, j) => (
+                <span key={j} className="rounded-full px-2 py-0.5 text-[10px]" style={{ background: C.panelLt, color: C.moss, border: `1px solid ${C.border}` }}>{r}</span>))}
+            </div>
+            <p className="text-[12px] leading-relaxed" style={{ color: C.dim }}>{lang === "ar" ? dAr : dEn}</p>
+          </Panel>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ============================================================================
+// VIEW: Pathway (+ sales channels + aviation)
+// ============================================================================
+const SALES_ICONS = { tower: TowerControl, plane: Plane, building: Building, leaf: Leaf, globe: Globe2, coins: Coins };
+function PathwayView() {
+  const { t, lang } = useL();
+  return (
+    <div className="space-y-5">
+      <Panel>
+        <SectionTitle icon={Route} sub={t("Calculator is step zero — issuance needs the full chain", "الحاسبة هي الخطوة صفر — الإصدار يتطلب السلسلة كاملة")}>
+          {t("Carbon Credit Pathway", "مسار أرصدة الكربون")}
+        </SectionTitle>
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          {PATHWAY.map(([en, ar], i) => (
+            <div key={i} className="flex items-start gap-3 rounded-xl p-3" style={{ background: C.panelLt, border: `1px solid ${C.border}` }}>
+              <div className="grid place-items-center h-7 w-7 rounded-lg text-[11px] font-bold text-white shrink-0" style={{ background: i >= 12 ? C.olive : C.canopy }}>{i + 1}</div>
+              <p className="text-[12px] font-medium pt-1" style={{ color: C.text }}>{lang === "ar" ? ar : en}</p>
+            </div>
+          ))}
+        </div>
+      </Panel>
+
+      <SectionTitle icon={Coins} sub={t("No sale guaranteed — depends on methodology, verification, issuance, buyers & authorization", "لا بيع مضمون — يعتمد على المنهجية والتحقق والإصدار والمشترين والتفويض")}>
+        {t("Future Sales Channels", "قنوات البيع المستقبلية")}
+      </SectionTitle>
+      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        {SALES.map((s, i) => {
+          const Icon = SALES_ICONS[s.icon];
+          return (
+            <Panel key={i}>
+              <div className="flex items-center gap-3 mb-2">
+                <div className="grid place-items-center h-10 w-10 rounded-xl shrink-0" style={{ background: C.panelLt }}><Icon size={18} style={{ color: C.oliveLt }} /></div>
+                <span className="text-[10px] font-bold tracking-widest uppercase" style={{ color: C.goldLt }}>{t("Option", "خيار")} {i + 1}</span>
+              </div>
+              <h3 className="text-[13px] font-bold mb-1.5" style={{ color: C.text }}>{lang === "ar" ? s.title_ar : s.title_en}</h3>
+              <p className="text-[12px] leading-relaxed" style={{ color: C.dim }}>{lang === "ar" ? s.body_ar : s.body_en}</p>
+            </Panel>
+          );
+        })}
+      </div>
+
+      <Panel>
+        <SectionTitle icon={Plane}>{t("Aviation-Sector Opportunity (potential)", "فرصة قطاع الطيران (محتملة)")}</SectionTitle>
+        <ul className="grid sm:grid-cols-2 gap-2.5">
+          {[["Aviation authority is a coordination channel — not the guaranteed buyer", "هيئة الطيران قناة تنسيق — وليست المشتري المضمون"],
+            ["Airlines & operators are the more likely buyers", "شركات ومشغّلو الطيران هم المشترون الأرجح"],
+            ["CORSIA eligibility is not automatic", "أهلية CORSIA ليست تلقائية"],
+            ["ICAO rules & eligible units must be checked", "يجب مراجعة قواعد الإيكاو والوحدات المؤهلة"],
+            ["MoEnv approval may be needed to avoid double counting", "قد تلزم موافقة وزارة البيئة لمنع الاحتساب المزدوج"]].map(([en, ar], i) => (
+            <li key={i} className="flex items-start gap-2.5 rounded-xl p-3" style={{ background: C.panelLt, border: `1px solid ${C.border}` }}>
+              <Plane size={15} className="mt-0.5 shrink-0" style={{ color: C.blueLt }} /><span className="text-[12px]" style={{ color: C.text }}>{t(en, ar)}</span>
+            </li>
+          ))}
+        </ul>
+      </Panel>
+    </div>
+  );
+}
+
+// ============================================================================
+// VIEW: Reports
+// ============================================================================
+function ReportsView() {
+  const { t, lang } = useL();
+  const cards = [
+    [FileText, "Site Carbon Impact Report", "تقرير الأثر الكربوني للموقع"],
+    [ShieldCheck, "MRV Readiness Report", "تقرير جاهزية القياس والتحقق"],
+    [Library, "Jordan Tree Carbon Factor Library v0.1", "مكتبة معاملات الكربون الأردنية v0.1"],
+    [Check, "Verra Pre-Feasibility Checklist", "قائمة جدوى Verra الأولية"],
+    [Globe2, "Article 6 Readiness Checklist", "قائمة جاهزية المادة 6"],
+    [Plane, "Aviation-Sector Buyer Options Memo", "مذكرة خيارات مشتري الطيران"],
+  ];
+  const reqs = [
+    [Building2, t("From Ministry of Environment", "من وزارة البيئة"), ["Policy approval", "Article 6 position", "Double-counting safeguards", "NDC accounting", "MRV requirements"], ["موافقة السياسات", "موقف المادة 6", "ضمانات الاحتساب المزدوج", "محاسبة NDC", "متطلبات MRV"]],
+    [Leaf, t("From Ministry of Agriculture", "من وزارة الزراعة"), ["Site data", "GIS / KML / shapefiles", "Tree count & species", "Planting year & survival", "Water source"], ["بيانات المواقع", "ملفات GIS / KML", "عدد الأشجار والأنواع", "سنة الزراعة والبقاء", "مصدر المياه"]],
+    [Plane, t("From Aviation Channel", "من قناة الطيران"), ["Demand assessment", "Operator interest", "CORSIA coordination", "Buyer eligibility"], ["تقييم الطلب", "اهتمام المشغّلين", "تنسيق CORSIA", "أهلية المشتري"]],
+  ];
+  return (
+    <div className="space-y-5">
+      <SectionTitle icon={FileText} sub={t("Generate MRV-ready deliverables", "إنشاء مخرجات جاهزة للقياس والتحقق")}>
+        {t("Reports & Exports", "التقارير والتصدير")}
+      </SectionTitle>
+      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        {cards.map(([Icon, en, ar], i) => (
+          <Panel key={i} className="flex flex-col">
+            <div className="grid place-items-center h-10 w-10 rounded-xl mb-3" style={{ background: C.panelLt }}><Icon size={18} style={{ color: C.oliveLt }} /></div>
+            <h3 className="text-[13px] font-bold mb-3 flex-1" style={{ color: C.text }}>{lang === "ar" ? ar : en}</h3>
+            <div className="flex gap-2">
+              <button className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[11px] font-semibold text-white" style={{ background: C.canopy }}><Download size={12} /> PDF</button>
+              <button className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[11px] font-semibold" style={{ background: C.panelLt, color: C.text, border: `1px solid ${C.border}` }}><Download size={12} /> CSV</button>
+            </div>
+          </Panel>
+        ))}
+      </div>
+
+      <SectionTitle icon={Database}>{t("Data Requirements", "متطلبات البيانات")}</SectionTitle>
+      <div className="grid md:grid-cols-3 gap-4">
+        {reqs.map(([Icon, title, en, ar], i) => (
+          <Panel key={i}>
+            <div className="flex items-center gap-3 mb-3 pb-3 border-b" style={{ borderColor: C.border }}>
+              <div className="grid place-items-center h-9 w-9 rounded-xl" style={{ background: C.panelLt }}><Icon size={17} style={{ color: C.moss }} /></div>
+              <h3 className="text-[13px] font-bold" style={{ color: C.text }}>{title}</h3>
+            </div>
+            <ul className="space-y-2">
+              {(lang === "ar" ? ar : en).map((r, j) => (
+                <li key={j} className="flex items-start gap-2 text-[12px]" style={{ color: C.text }}><ChevronRight size={13} className="mt-0.5 shrink-0" style={{ color: C.oliveLt }} />{r}</li>))}
+            </ul>
+          </Panel>
+        ))}
+      </div>
+
+      <Panel className="relative overflow-hidden">
+        <div className="flex items-center gap-2 mb-2"><ShieldCheck size={18} style={{ color: C.moss }} /><h3 className="text-[14px] font-bold" style={{ color: C.text }}>{t("Disclaimer", "تنويه")}</h3></div>
+        <p className="text-[12px] leading-relaxed" style={{ color: C.dim }}>
+          {t("All first-phase calculations are estimated environmental impact. They are not verified carbon credits and cannot be sold unless the project applies an approved methodology, proves additionality, completes monitoring, passes independent validation & verification, and receives official issuance in an approved registry.",
+            "جميع حسابات المرحلة الأولى تقديرات أثر بيئي. وليست أرصدة كربون معتمدة ولا يمكن بيعها إلا بعد تطبيق منهجية معتمدة وإثبات الإضافية وإتمام المتابعة واجتياز التحقق المستقل والحصول على إصدار رسمي في سجل معتمد.")}
+        </p>
+      </Panel>
+    </div>
+  );
+}
+
+// ============================================================================
+// VIEW: AI assistant (offline canned responses — no external calls)
+// ============================================================================
+function AIView() {
+  const { t, lang } = useL();
+  const totalLive = SITES.reduce((s, x) => s + liveTrees(x.planted_trees, x.survival_rate), 0);
+  const co2 = totalLive * NATIONAL.default_proxy_factor / 1000;
+  const progress = (NATIONAL.total_planted / NATIONAL.national_target) * 100;
+  const intro = t(`Jordan's afforestation programme is at ${progress.toFixed(1)}% of the 10,000,000-tree target, with an estimated ${nf(co2 / 1000, 1)} kt CO₂/yr across ${SITES.length} registered sites. Ask me about a site, the carbon pathway, or MRV readiness.`,
+    `برنامج التحريج في الأردن عند ${progress.toFixed(1)}% من هدف 10,000,000 شجرة، بتقدير ${nf(co2 / 1000, 1)} kt CO₂/سنة عبر ${SITES.length} مواقع مسجّلة. اسألني عن موقع أو مسار الكربون أو جاهزية MRV.`);
+  const [msgs, setMsgs] = useState([{ role: "ai", text: intro }]);
+  const [input, setInput] = useState("");
+  const endRef = useRef(null);
+  useEffect(() => { endRef.current?.scrollIntoView({ behavior: "smooth" }); }, [msgs]);
+
+  const canned = (q) => {
+    const lo = q.toLowerCase();
+    if (/سعر|بيع|sale|sell|price|buyer|مشتري/.test(lo)) return t("No sale is guaranteed. Credits require an approved methodology, additionality, monitoring, third-party validation & verification, registry issuance, then buyer eligibility — voluntary, Article 6, aviation, or climate finance.", "لا بيع مضمون. تتطلب الأرصدة منهجية معتمدة وإضافية ومتابعة وتحققاً مستقلاً وإصداراً في السجل، ثم أهلية المشتري — طوعي أو المادة 6 أو الطيران أو التمويل المناخي.");
+    if (/طيران|aviation|corsia|airline/.test(lo)) return t("Aviation is one potential demand channel. The aviation authority is a coordination channel, not the guaranteed buyer; airlines/operators are likelier buyers. CORSIA eligibility is not automatic and needs ICAO checks and MoEnv authorization.", "الطيران قناة طلب محتملة. هيئة الطيران قناة تنسيق وليست المشتري المضمون؛ شركات الطيران أرجح. أهلية CORSIA ليست تلقائية وتحتاج فحص الإيكاو وتفويض وزارة البيئة.");
+    if (/satellite|ndvi|أقمار|قمر/.test(lo)) return t("Each site streams live Esri imagery by coordinates, with an NDVI overlay and before/after view. True dated NDVI from Sentinel-2/Landsat comes on integration. Imagery supports MRV evidence but doesn't itself produce verified credits.", "كل موقع يعرض صور Esri حية حسب الإحداثيات، مع طبقة NDVI وعرض قبل/بعد. NDVI المؤرخ الحقيقي من Sentinel-2/Landsat يأتي عند التكامل. الصور تدعم أدلة MRV لكنها لا تنتج أرصدة معتمدة بذاتها.");
+    return t("This is an MRV & readiness platform — every figure is an estimated environmental impact, not a verified credit. Try asking about satellite imagery, the carbon pathway, aviation, or a specific site.", "هذه منصة قياس وجاهزية — كل رقم تقدير أثر بيئي، وليس رصيداً معتمداً. جرّب السؤال عن صور الأقمار أو مسار الكربون أو الطيران أو موقع محدد.");
+  };
+  const send = () => {
+    if (!input.trim()) return;
+    const q = input.trim(); setInput("");
+    setMsgs((m) => [...m, { role: "user", text: q }, { role: "ai", text: canned(q) }]);
+  };
+  const chips = [t("How does selling work?", "كيف يتم البيع؟"), t("Aviation & CORSIA?", "الطيران و CORSIA؟"), t("Satellite imagery?", "صور الأقمار؟")];
+
+  return (
+    <div className="max-w-3xl mx-auto">
+      <Panel pad="p-0" className="overflow-hidden flex flex-col" >
+        <div className="flex items-center gap-3 p-4 border-b" style={{ borderColor: C.border }}>
+          <div className="grid place-items-center h-9 w-9 rounded-xl" style={{ background: `linear-gradient(140deg, ${C.canopy}, ${C.olive})` }}><Sparkles size={17} color="#fff" /></div>
+          <div><h2 className="text-[14px] font-bold" style={{ color: C.text }}>{t("Afforestation MRV Assistant", "مساعد قياس التحريج")}</h2>
+            <p className="text-[10.5px]" style={{ color: C.dim }}>{t("Offline demo · grounded in platform data", "عرض دون اتصال · مبني على بيانات المنصة")}</p></div>
+        </div>
+        <div className="p-4 space-y-3 overflow-y-auto" style={{ maxHeight: 380 }}>
+          {msgs.map((m, i) => (
+            <div key={i} className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
+              <div className="max-w-[85%] rounded-2xl px-3.5 py-2.5 text-[12.5px] leading-relaxed"
+                style={m.role === "user" ? { background: C.canopy, color: "#fff" } : { background: C.panelLt, color: C.text, border: `1px solid ${C.border}` }}>{m.text}</div>
+            </div>
+          ))}
+          <div ref={endRef} />
+        </div>
+        <div className="px-4 pb-2 flex flex-wrap gap-2">
+          {chips.map((c, i) => <button key={i} onClick={() => { setInput(c); }} className="rounded-full px-3 py-1 text-[11px]" style={{ background: C.panelLt, color: C.moss, border: `1px solid ${C.border}` }}>{c}</button>)}
+        </div>
+        <div className="p-3 border-t flex gap-2" style={{ borderColor: C.border }}>
+          <input value={input} onChange={(e) => setInput(e.target.value)} onKeyDown={(e) => e.key === "Enter" && send()}
+            placeholder={t("Ask about the platform…", "اسأل عن المنصة…")} className="flex-1 rounded-xl px-3.5 py-2.5 text-sm"
+            style={{ background: C.inputBg, border: `1px solid ${C.border}`, color: C.ink }} />
+          <button onClick={send} className="grid place-items-center h-10 w-10 rounded-xl text-white shrink-0" style={{ background: C.canopy }}><Send size={16} /></button>
+        </div>
+      </Panel>
+    </div>
+  );
+}
+
+// ============================================================================
+// Data Room modal
+// ============================================================================
+function DataRoom({ site, onClose }) {
+  const { t, lang } = useL();
+  const [tab, setTab] = useState(0);
+  if (!site) return null;
+  const live = liveTrees(site.planted_trees, site.survival_rate);
+  const bodies = [
+    <dl className="grid sm:grid-cols-2 gap-x-6 gap-y-4">
+      <Fieldlet label={t("Governorate", "المحافظة")} v={lang === "ar" ? site.governorate_ar : site.governorate_en} />
+      <Fieldlet label={t("Coordinates (demo)", "إحداثيات (تجريبية)")} v={`${site.latitude}, ${site.longitude}`} />
+      <Fieldlet label={t("Planting year", "سنة الزراعة")} v={site.planting_year} />
+      <Fieldlet label={t("Area (dunums)", "المساحة")} v={nf(site.area_dunums)} />
+      <Fieldlet label={t("Planted / live", "مزروع / حي")} v={`${nf(site.planted_trees)} / ${nf(live)}`} />
+      <Fieldlet label={t("Survival", "البقاء")} v={`${(site.survival_rate * 100).toFixed(0)}%`} />
+    </dl>,
+    <div><div className="grid grid-cols-2 gap-4 max-w-md">
+      <div><SatelliteMosaic site={site} mode="before" zoom={14} /><div className="mt-1 text-center text-[10px]" style={{ color: C.dim }}>{t("Before", "قبل")} · {site.ndvi_before.toFixed(2)}</div></div>
+      <div><SatelliteMosaic site={site} mode="after" zoom={14} showNdvi /><div className="mt-1 text-center text-[10px]" style={{ color: C.dim }}>{t("After", "بعد")} · {site.ndvi_after.toFixed(2)}</div></div>
+    </div><p className="mt-3 text-[12px]" style={{ color: C.dim }}>{site.satellite_source} · {site.baseline_image_date} → {site.monitoring_image_date} · {t("change", "التغير")} +{calculateNDVIChange(site.ndvi_before, site.ndvi_after).toFixed(0)}%</p></div>,
+    <p className="text-[13px]" style={{ color: C.dim }}>{t("Polygon boundary (GeoJSON) — demo placeholder. Real mode imports KML / GeoJSON / shapefile.", "حدود مضلّع (GeoJSON) — عنصر تجريبي. الوضع الحقيقي يستورد KML / GeoJSON / Shapefile.")}</p>,
+    <div className="text-[13px]"><p className="mb-2 font-semibold" style={{ color: C.text }}>{t("Species", "الأنواع")}:</p><div className="flex flex-wrap gap-2">{(lang === "ar" ? site.species_list_ar : site.species_list_en).map((sp, i) => <span key={i} className="rounded-full px-3 py-1 text-[12px]" style={{ background: C.panelLt, color: C.moss, border: `1px solid ${C.border}` }}>{sp}</span>)}</div></div>,
+    <p className="text-[13px]" style={{ color: C.dim }}>{t("DBH, height, crown width, survival sampling — collected via field module (demo).", "قطر الجذع، الطول، عرض التاج، عينات البقاء — تُجمع عبر وحدة القياس الميداني (تجريبي).")}</p>,
+    <dl className="grid sm:grid-cols-2 gap-x-6 gap-y-4">
+      <Fieldlet label={t("Annual CO₂", "CO₂ سنوي")} v={`${nf(live * site.co2_factor / 1000, 1)} ${t("t", "طن")}`} />
+      <Fieldlet label={t("Annual O₂", "O₂ سنوي")} v={`${nf(annualO2Kg(live * site.co2_factor) / 1000, 1)} ${t("t", "طن")}`} />
+      <Fieldlet label={t("Factor", "المعامل")} v={`${site.co2_factor} kg/tree/yr`} />
+      <Fieldlet label={t("Confidence", "الثقة")} v={lang === "ar" ? confAr[site.confidence_level] : site.confidence_level} />
+    </dl>,
+    <p className="text-[13px]" style={{ color: C.dim }}>{t("Audit trail links satellite, GIS, field data and calculation versions.", "سجل التدقيق يربط الأقمار وGIS والبيانات الميدانية وإصدارات الحساب.")}</p>,
+    <div className="flex items-center gap-3"><ConfBadge level={site.confidence_level} big /><span className="text-[13px]" style={{ color: C.text }}>{t("Status", "الحالة")}: <b>{lang === "ar" ? site.carbon_credit_readiness_status_ar : site.carbon_credit_readiness_status_en}</b> · MRV {site.mrv_readiness_score}/100</span></div>,
+    <p className="text-[13px]" style={{ color: C.dim }}>{t("Requires Ministry authorization position, corresponding adjustments, and double-counting safeguards.", "يتطلب موقف تفويض من الوزارة وتعديلات مقابلة وضمانات منع الاحتساب المزدوج.")}</p>,
+    <p className="text-[13px]" style={{ color: C.dim }}>{t("Eligible channels depend on issuance: voluntary, Article 6, aviation (ICAO/CORSIA), climate finance.", "القنوات المؤهلة تعتمد على الإصدار: طوعي، المادة 6، الطيران (الإيكاو/CORSIA)، تمويل مناخي.")}</p>,
+    <p className="text-[13px]" style={{ color: C.dim }}>{lang === "ar" ? site.source_notes_ar : site.source_notes_en}</p>,
+  ];
+  return (
+    <div className="fixed inset-0 z-[80] flex items-end sm:items-center justify-center p-0 sm:p-6" style={{ background: "rgba(5,16,11,0.7)", backdropFilter: "blur(3px)" }} onClick={onClose}>
+      <div className="w-full sm:max-w-3xl sm:rounded-3xl max-h-[92vh] flex flex-col overflow-hidden shadow-2xl"
+        style={{ background: C.panel, border: `1px solid ${C.border}` }} onClick={(e) => e.stopPropagation()}>
+        <div className="flex items-start justify-between gap-3 p-5 border-b" style={{ borderColor: C.border }}>
+          <div><h3 className="text-base font-bold" style={{ color: C.text, fontFamily: "Georgia, serif" }}>{lang === "ar" ? site.site_name_ar : site.site_name_en}</h3>
+            <p className="text-[11px] mt-0.5" style={{ color: C.oliveLt }}>{t("Full data room", "غرفة بيانات الموقع")} · {site.site_id}</p></div>
+          <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-white/10"><X size={20} style={{ color: C.text }} /></button>
+        </div>
+        <div className="flex gap-1 px-3 pt-2.5 overflow-x-auto border-b shrink-0" style={{ borderColor: C.border }}>
+          {DATA_ROOM_TABS.map(([en, ar], i) => (
+            <button key={i} onClick={() => setTab(i)} className="px-2.5 py-2 text-[11.5px] font-semibold whitespace-nowrap rounded-t-md transition border-b-2"
+              style={{ color: tab === i ? C.moss : C.dim, borderColor: tab === i ? C.moss : "transparent" }}>{lang === "ar" ? ar : en}</button>))}
+        </div>
+        <div className="p-5 overflow-y-auto">{bodies[tab]}</div>
+        <div className="p-3 border-t flex justify-end" style={{ borderColor: C.border }}>
+          <button className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[12px] font-semibold text-white" style={{ background: C.canopy }}><Download size={13} /> {t("Export report", "تصدير التقرير")}</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ============================================================================
+// App shell — sidebar + topbar + router
+// ============================================================================
+const NAV = [
+  [LayoutDashboard, ["Dashboard", "اللوحة"], "dashboard"],
+  [MapIcon, ["Map", "الخريطة"], "map"],
+  [Satellite, ["Satellite", "الأقمار"], "satellite"],
+  [CalcIcon, ["Carbon", "الكربون"], "carbon"],
+  [TreePine, ["Sites", "المواقع"], "sites"],
+  [Route, ["Pathway", "المسار"], "pathway"],
+  [FileText, ["Reports", "التقارير"], "reports"],
+  [Sparkles, ["AI", "الذكاء"], "ai"],
+];
+
+function Sidebar({ view, setView, lang, setLang, mobileOpen, setMobileOpen }) {
+  const { t } = useL();
+  const clock = useClock();
+  const hhmm = clock.toLocaleTimeString(lang === "ar" ? "ar" : "en", { hour: "2-digit", minute: "2-digit" });
+  const inner = (
+    <div className="flex flex-col h-full">
+      <div className="flex items-center gap-3 px-5 h-[68px] shrink-0 border-b" style={{ borderColor: C.border }}>
+        <div className="grid place-items-center h-10 w-10 rounded-xl" style={{ background: `linear-gradient(140deg, ${C.canopy}, ${C.olive})` }}><TreePine size={20} color="#fff" /></div>
+        <div className="leading-tight">
+          <div className="text-[13px] font-bold" style={{ color: C.text }}>{t("Jordan Afforestation", "تحريج الأردن")}</div>
+          <div className="text-[9.5px] tracking-wide" style={{ color: C.oliveLt }}>{t("MRV · AuraCap Platform", "قياس وتحقق · منصة AuraCap")}</div>
+        </div>
+      </div>
+      <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
+        {NAV.map(([Icon, label, id]) => {
+          const on = view === id;
+          return (
+            <button key={id} onClick={() => { setView(id); setMobileOpen(false); }}
+              className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] font-semibold transition"
+              style={on ? { background: C.canopy, color: "#fff" } : { color: C.dim }}>
+              <Icon size={17} style={{ color: on ? "#fff" : C.oliveLt }} /> {t(label[0], label[1])}
+            </button>
+          );
+        })}
+      </nav>
+      <div className="px-4 py-4 border-t space-y-3 shrink-0" style={{ borderColor: C.border }}>
+        <div className="flex items-center justify-between">
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold" style={{ color: C.moss }}>
+            <span className="h-1.5 w-1.5 rounded-full" style={{ background: "#5a9e6f", animation: "livedot 1.8s infinite" }} /> LIVE
+          </span>
+          <span className="text-[12px] tabular-nums font-mono" style={{ color: C.dim }}>{hhmm}</span>
+        </div>
+        <div className="flex rounded-lg overflow-hidden" style={{ border: `1px solid ${C.olive}` }}>
+          {["en", "ar"].map((lg) => (
+            <button key={lg} onClick={() => setLang(lg)} className="flex-1 py-1.5 text-[11px] font-bold transition"
+              style={{ background: lang === lg ? C.olive : "transparent", color: lang === lg ? "#fff" : C.moss }}>{lg.toUpperCase()}</button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+  return (
+    <>
+      <aside className="hidden lg:flex flex-col w-60 shrink-0 fixed inset-y-0 z-40" style={{ background: C.sidebarBg, borderInlineEnd: `1px solid ${C.border}` }}>{inner}</aside>
+      {mobileOpen && (
+        <div className="lg:hidden fixed inset-0 z-[70]" onClick={() => setMobileOpen(false)} style={{ background: "rgba(5,16,11,0.6)" }}>
+          <aside className="w-64 h-full" onClick={(e) => e.stopPropagation()} style={{ background: C.sidebarBg, borderInlineEnd: `1px solid ${C.border}` }}>{inner}</aside>
+        </div>
+      )}
+    </>
+  );
+}
+
+const VIEW_TITLES = {
+  dashboard: ["National Dashboard", "اللوحة الوطنية"], map: ["Site Map", "خريطة المواقع"],
+  satellite: ["Satellite Monitoring", "المراقبة بالأقمار"], carbon: ["Carbon & Methodology", "الكربون والمنهجية"],
+  sites: ["Sites & Species", "المواقع والأنواع"], pathway: ["Credit Pathway & Sales", "مسار الأرصدة والبيع"],
+  reports: ["Reports & Data", "التقارير والبيانات"], ai: ["AI Assistant", "المساعد الذكي"],
+};
+
+function App() {
+  const [lang, setLang] = useState("en");
+  const [view, setView] = useState("dashboard");
+  const [room, setRoom] = useState(null);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [run, setRun] = useState(false);
+  const dir = lang === "ar" ? "rtl" : "ltr";
+  const t = useMemo(() => makeT(lang), [lang]);
+  useEffect(() => { document.documentElement.dir = dir; document.documentElement.lang = lang; }, [dir, lang]);
+  useEffect(() => { const x = setTimeout(() => setRun(true), 120); return () => clearTimeout(x); }, []);
+
+  const Views = {
+    dashboard: <DashboardView run={run} />, map: <MapView onOpen={setRoom} />, satellite: <SatelliteView />,
+    carbon: <CarbonView />, sites: <SitesView />, pathway: <PathwayView />, reports: <ReportsView />, ai: <AIView />,
+  };
+
+  return (
+    <L.Provider value={{ lang, t, dir }}>
+      <div dir={dir} style={{ background: C.appBg, color: C.text, minHeight: "100vh",
+        fontFamily: lang === "ar" ? "'Segoe UI', Tahoma, 'Noto Sans Arabic', sans-serif" : "'Inter', 'Segoe UI', system-ui, sans-serif" }}>
+        <Sidebar view={view} setView={setView} lang={lang} setLang={setLang} mobileOpen={mobileOpen} setMobileOpen={setMobileOpen} />
+        <div className="lg:ps-60">
+          {/* topbar */}
+          <header className="sticky top-0 z-30 flex items-center justify-between gap-3 px-5 h-[68px]"
+            style={{ background: C.topbar, backdropFilter: "blur(10px)", borderBottom: `1px solid ${C.border}` }}>
+            <div className="flex items-center gap-3">
+              <button className="lg:hidden p-1.5 rounded-lg" onClick={() => setMobileOpen(true)} style={{ color: C.text }}><Menu size={22} /></button>
+              <div>
+                <h1 className="text-[15px] font-bold" style={{ color: C.text }}>{t(VIEW_TITLES[view][0], VIEW_TITLES[view][1])}</h1>
+                <p className="text-[10px]" style={{ color: C.dim }}>{t("Ministry of Environment · Jordan", "وزارة البيئة · الأردن")}</p>
+              </div>
+            </div>
+            <div className="hidden sm:flex items-center gap-2 rounded-full px-3 py-1.5" style={{ background: "rgba(194,160,82,0.12)", border: `1px solid ${C.gold}40` }}>
+              <AlertTriangle size={13} style={{ color: C.goldLt }} />
+              <span className="text-[11px]" style={{ color: "#8a6d2e" }}>{t("MRV & readiness — not issuance", "قياس وجاهزية — وليس إصدار")}</span>
+            </div>
+          </header>
+          {/* view body */}
+          <main className="p-5 sm:p-6 max-w-7xl">{Views[view]}</main>
+        </div>
+        {room && <DataRoom site={room} onClose={() => setRoom(null)} />}
+        <style>{`@keyframes ping2{0%{transform:scale(1);opacity:.4}100%{transform:scale(2.4);opacity:0}}@keyframes livedot{0%{box-shadow:0 0 0 0 rgba(90,158,111,.5)}70%{box-shadow:0 0 0 5px rgba(90,158,111,0)}100%{box-shadow:0 0 0 0 rgba(90,158,111,0)}}`}</style>
+      </div>
+    </L.Provider>
+  );
+}
+
+
+try {
+  const __root = ReactDOM.createRoot(document.getElementById("root"));
+  __root.render(React.createElement(App));
+} catch (err) {
+  document.getElementById("root").innerHTML =
+    '<div style="padding:24px;font-family:system-ui;color:#9a3412;max-width:560px;margin:40px auto;line-height:1.7">'+
+    '<b>خطأ أثناء التشغيل.</b><br>'+ (err && err.message ? err.message : err) +'</div>';
+  throw err;
+}
+
+</script>
+</body>
+</html>
